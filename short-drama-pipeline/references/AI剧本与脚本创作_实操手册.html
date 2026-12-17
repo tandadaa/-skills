@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 剧本创作 × 脚本创作 · 实操手册</title>
+<style>
+:root{
+  --bg:#0e1116; --card:#171a21; --card2:#1c2029; --line:#262b35; --line2:#333a47;
+  --ink:#e6e9ef; --muted:#9aa3b2; --dim:#6f7887; --accent:#7cc4ff;
+  --red:#ff7b72; --green:#7ee2a8; --yellow:#f2cc60; --purple:#c9a7ff; --orange:#ffb27a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",-apple-system,"Segoe UI",sans-serif;
+  font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{display:flex;max-width:1500px;margin:0 auto}
+nav{width:252px;flex:0 0 252px;position:sticky;top:0;height:100vh;overflow-y:auto;
+  border-right:1px solid var(--line);padding:26px 18px 60px;background:#10141a}
+nav .brand{font-size:12px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin-bottom:14px}
+nav .navtitle{font-size:16px;font-weight:700;line-height:1.45;margin-bottom:20px;color:var(--ink)}
+nav a{display:block;color:var(--muted);font-size:13px;padding:5px 9px;border-left:2px solid transparent;border-radius:0 5px 5px 0}
+nav a:hover{color:var(--ink);background:var(--card);text-decoration:none;border-left-color:var(--accent)}
+nav .grp{margin-top:16px;color:var(--dim);font-size:11px;letter-spacing:.12em;padding-left:9px}
+main{flex:1;min-width:0;padding:44px 56px 120px;max-width:1120px}
+header.hero{border-bottom:1px solid var(--line);padding-bottom:30px;margin-bottom:38px}
+.kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+h1{font-size:34px;line-height:1.25;margin:0 0 12px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:16px;margin:0}
+.meta{color:var(--dim);font-size:12px;margin-top:18px}
+h2{font-size:25px;margin:64px 0 18px;padding-top:14px;border-top:1px solid var(--line);letter-spacing:-.01em}
+h2 .num{color:var(--accent);font-size:15px;font-weight:600;margin-right:12px;font-variant-numeric:tabular-nums}
+h3{font-size:18px;margin:36px 0 12px;color:var(--ink)}
+h4{font-size:15px;margin:24px 0 8px;color:var(--accent)}
+p{margin:12px 0}
+ul,ol{padding-left:22px;margin:12px 0}
+li{margin:5px 0}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.89em;
+  background:#21262f;color:#e3b9ff;padding:1px 6px;border-radius:4px;border:1px solid #2d3440}
+pre{background:#12161d;border:1px solid var(--line2);border-radius:9px;padding:16px 18px;
+  overflow-x:auto;font-size:12.5px;line-height:1.7;margin:14px 0 20px;color:#cfd6e2}
+pre code{background:none;border:none;padding:0;color:inherit;font-size:inherit}
+table{width:100%;border-collapse:collapse;margin:16px 0 22px;font-size:13.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;line-height:1.6}
+th{background:#1e2430;color:#c8d2e2;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#141820}
+tr:hover td{background:#1a2130}
+td code{white-space:nowrap}
+.src{color:var(--dim);font-size:11.5px;margin:-14px 0 24px;line-height:1.6}
+.callout{border:1px solid var(--line2);border-left:3px solid var(--accent);background:var(--card);
+  padding:14px 18px;border-radius:0 8px 8px 0;margin:20px 0}
+.callout.key{border-left-color:var(--green)}
+.callout.warn{border-left-color:var(--yellow)}
+.callout.bad{border-left-color:var(--red)}
+.callout .t{font-size:12px;letter-spacing:.1em;color:var(--dim);margin-bottom:6px;text-transform:uppercase}
+.callout p{margin:5px 0}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--line2);
+  color:var(--muted);margin-right:5px;white-space:nowrap;vertical-align:middle}
+.tag.r{color:var(--red);border-color:#5a2c2c;background:#2a1919}
+.tag.y{color:var(--yellow);border-color:#5a4a20;background:#26200f}
+.tag.g{color:var(--green);border-color:#2b5a3e;background:#152a1f}
+.tag.b{color:var(--accent);border-color:#2a4a66;background:#152230}
+.tag.p{color:var(--purple);border-color:#4a3a66;background:#201a2e}
+.r{color:var(--red)}.g{color:var(--green)}.y{color:var(--yellow)}.b{color:var(--accent)}.p{color:var(--purple)}
+.dim{color:var(--dim)}
+.big{font-size:17px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:20px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:16px 18px}
+.card .h{font-weight:700;margin-bottom:8px;font-size:15px}
+.card .d{color:var(--muted);font-size:13px;line-height:1.7}
+hr{border:none;border-top:1px solid var(--line);margin:36px 0}
+.foot{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+@media(max-width:1000px){nav{display:none}main{padding:28px 22px 90px}h1{font-size:27px}}
+@media print{nav{display:none}main{max-width:none;padding:0}body{background:#fff;color:#111}
+  th{background:#eee;color:#111}td,th{border-color:#ccc}tr:nth-child(even) td{background:#f7f7f7}
+  pre{background:#f5f5f5;color:#111}code{background:#eee;color:#111}}
+
+/* ---- copy-button v1 ---- */
+.cp-bar{ display:flex; justify-content:flex-end; align-items:center; margin:14px 0 -6px; }
+.cp-btn{ background:var(--card,#171a21); color:var(--muted,#9aa3b2); border:1px solid var(--line,#262b35);
+  border-radius:7px; padding:5px 13px; font-size:12px; font-family:inherit; cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s; }
+.cp-btn:hover{ color:var(--ink,#e6e9ef); border-color:var(--accent,#7cc4ff); }
+.cp-btn.ok{ background:#173a26; border-color:#2f7a4f; color:#b9f0cf; }
+.cp-btn .n{ opacity:.55; margin-right:7px; font-variant-numeric:tabular-nums; }
+@media print{ .cp-bar{ display:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand">Study Note / 2026-11-08</div>
+  <div class="navtitle">AI 剧本创作<br>× 脚本创作</div>
+  <div class="grp">先钉口径</div>
+  <a href="#s0">0 · 结论先行</a>
+  <a href="#s1">1 · 先别学错：5 处过期口径</a>
+  <div class="grp">三层文体</div>
+  <a href="#s2">2 · 第一层：剧本（戏成立）</a>
+  <a href="#s3">3 · 第二层：脚本（能拍）</a>
+  <a href="#s4">4 · 第三层：投喂稿（能生成）</a>
+  <div class="grp">闭环</div>
+  <a href="#s5">5 · 门禁、闸门、三停点</a>
+  <a href="#s6">6 · 翻车实证 5 案</a>
+  <a href="#s7">7 · 学习路径与练习</a>
+  <div class="grp">速查</div>
+  <a href="#sa">A · 数值速查</a>
+  <a href="#sb">B · 命令清单</a>
+  <a href="#sc">C · 出处</a>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="kicker">从「一个想法」到「一条能生成出画面的指令」</div>
+  <h1>AI 剧本创作 × 脚本创作<br>实操手册</h1>
+  <p class="sub">不是教你「用 AI 写剧本」，是教你写<strong>给生成模型当指令的戏</strong>——以及为什么剧本、脚本、投喂稿必须当成三种文体分开写。</p>
+  <div class="meta">基于本机 12 个活跃技能库的原文考据 · 全部硬参数标注出处 · 含 4 组可执行练习</div>
+</header>
+
+<h2 id="s0"><span class="num">00</span>结论先行</h2>
+
+<div class="callout key">
+  <div class="t">三句话</div>
+  <p><strong>1. AI 剧本创作的本质不是「AI 代笔」，是读者换了。</strong>传统剧本的读者是演员和导演，他们会脑补；生成模型的唯一输入是<strong>画面里可见的东西</strong>。写不出来的东西，在成片里就等于不存在。所以「可拍性」从风格建议升级成了硬约束。</p>
+  <p><strong>2. 「剧本 / 脚本 / 投喂稿」是三种文体、三套门禁。</strong>把它们混在一份文档里写，是所有「机检全绿但片子不能看」的根源。转换失败不会报错，只会<strong>静默降级</strong>。</p>
+  <p><strong>3. 机检只验形式，不验戏。</strong>实测 EP02–10 全部 0 红 0 黄，仍出了三段废片；问题全在叙事层。凡是「想法 / 逻辑 / 动机」的问题，机检一条都查不出来。</p>
+</div>
+
+<h3>核心对照表：三层文体</h3>
+<table>
+<tr><th>层</th><th>体例代号</th><th>读者</th><th>写什么</th><th>允许</th><th>禁止</th><th>门禁</th></tr>
+<tr><td><span class="tag b">① 剧本</span></td><td><code>script_factory</code></td><td>人（导演 / 演员 / 制片）</td><td>谁要什么、卡在哪、怎么翻、钩子；冲突与台词</td><td>文学叙述、心理描写、因果连接词</td><td>——</td><td><code>validate_episode.py</code> E1–E26<br><code>validate_series.py</code> S1–S8</td></tr>
+<tr><td><span class="tag p">② 分镜脚本</span></td><td><code>script_shotlist</code></td><td>摄影师 / 分镜师</td><td>每 10 秒：发生什么 / 谁说什么 / 镜头给谁</td><td>台词区可有抽象词</td><td class="r">画面描述区禁一切内部状态</td><td><code>分镜可拍机检.py</code> D1–D8<br>五问卡检查 C1–C6</td></tr>
+<tr><td><span class="tag g">③ H3 投喂稿</span></td><td><code>h3_seg</code> / <code>h3_rollup</code></td><td>MiniMax H3 模型</td><td>六段英文 + 逐镜构图 / 动作 / 光 / 运镜 / 声音</td><td>仅 <code>&lt;d&gt;</code> 内保留中文原文</td><td class="r">非 <code>&lt;d&gt;</code> 区禁中文；禁剧情梗概</td><td><code>check_h3.py</code>、<code>skeleton_guard.py</code> R1–R16、<code>gate_check.py --model h3</code></td></tr>
+</table>
+<div class="src">来源：<code>short-drama-pipeline/SKILL.md</code> §格式契约 / §二·五；<code>short-drama-pipeline/scripts/格式契约.py</code>；<code>ai-director-craft/scripts/分镜可拍机检.py</code>。</div>
+
+<div class="callout warn">
+  <div class="t">这一层最容易被跳过的认知</div>
+  <p>本机检查链原本是「剧本层 → H3 投喂稿层」，<strong>中间的分镜剧本层零检查器</strong>。而这一层恰恰是「文学叙述」变成「可拍摄指令」的那次转换。画面描述区留一句「她很害怕」，下游 H3 拿到的是画不出的东西，出片表情空洞——<strong>剧本层允许它，H3 层查不出它，全程不报任何错</strong>。2026-11-08 已补 D1–D8 专门堵这个洞。</p>
+</div>
+
+<h2 id="s1"><span class="num">01</span>先别学错：5 处过期 / 冲突口径</h2>
+
+<p class="big">学习方法论第一条：<strong>铁律会过期，机制不会</strong>。冒出「我记得有条禁令」先查修订史，别照着记忆写。这次考据出 5 处需要钉死的口径，其中 2 处直接改变投喂稿写法。</p>
+
+<table>
+<tr><th>#</th><th>常见说法</th><th>现行结论</th><th>影响</th></tr>
+<tr><td>1</td><td><code>&lt;d&gt;[中文] …&lt;/d&gt;</code></td><td class="g"><strong>已废弃。</strong>改为 <code>&lt;d&gt;[Chinese] 逐字原文&lt;/d&gt;</code>；语言一律写英文全名（<code>[Chinese]</code> / <code>[English]</code> / <code>[Japanese]</code>），逐字保留、不翻译、不改标点。说话人身份、ID、语气、动作全部写在 <code>&lt;d&gt;</code> <strong>之外</strong>。</td><td class="r">投喂稿直接改写</td></tr>
+<tr><td>2</td><td>「台词与独白合并入同一 prompt 块，不拆 TTS」</td><td><strong>只对了一半。</strong>「不拆 TTS / 不做后期配音替换」<span class="g">仍现行</span>；「合并入同一 prompt 块」<span class="r">已作废</span>，改为<strong>按镜拆、一句一个 <code>&lt;d&gt;</code></strong>。作废原因：实测一个 22 字的块被 H3 拆成 4 段朗读，段间停顿出现 0.05s 与 1.35s 两种，不可控。</td><td class="r">投喂稿结构改写</td></tr>
+<tr><td>3</td><td>台词 <code>≤50 字</code> / 为口型砍台词</td><td class="g"><strong>过期上限，不许执行。</strong>现行 <strong>45–70 字 / 10s</strong>，<code>&gt;75</code> 拆段；<strong>下限才是纪律</strong>（低于 45 字＝空场）。台词密了给身体安排并行动作，改技术不改内容。</td><td class="y">影响台词密度</td></tr>
+<tr><td>4</td><td>「四挡表 0–15 / 15–45 / 45–85 / 85–110」</td><td><strong>两套表，别混用。</strong>factory「15 秒换挡四拍」= 0–15 / 15–45 / 45–85 / 85–110s（标准档 90–120s）；ai-director-craft《爆款节奏对标》= <strong>0–15 / 15–40 / 40–70 / 70–85s</strong>（30.12s / 8 镜实证样本）。前者管剧本节拍，后者管拉片对标。</td><td class="y">影响节奏验收</td></tr>
+<tr><td>5</td><td>「h3-shot-detail 14 条铁律」</td><td>标题没随内容更新。中文项目现行 <strong>R1–R16</strong>（R15/R16 为 2026-11-01 新增），机检 <code>skeleton_guard.py</code> 末行打印「0红0黄：16 条铁律达标」；<strong>R1–R18</strong> 只属于英文 body 项目 fork <code>skeleton_guard_en.py</code>，且英文版 R15/R16 定义不同。</td><td class="dim">编号对齐</td></tr>
+</table>
+<div class="src">来源：<code>minimax/SKILL.md</code> L167/L173；<code>ai-director-craft/references/H3台词与声音规范.md</code>；<code>short-drama-pipeline/references/规则归属矩阵.md</code> §6.1（<strong>唯一裁定源</strong>）；<code>ai-director-craft/references/翻车实证库.md</code> §2032/§2051；<code>h3-shot-detail/SKILL.md</code> L183。</div>
+
+<div class="callout bad">
+  <div class="t">另外两处编号/归属冲突（引用时加注）</div>
+  <p><strong>T8 编号</strong>：<code>ai-drama-benchmark/SKILL.md</code> 标杆清单里 T8 =《死后行动时间》，而 <code>classification.md</code> §1 里 T8 =《无限轮回：死亡地铁 S2E1》。同一编号指向两部片。</p>
+  <p><strong>「跨段四锚 / 段缝 SSIM」不在 sd-qc-engine</strong>：sd-qc 讲的是人物账 / 场景账 / 时间轴账<strong>三账</strong> + 跨段生死线；「四锚法」术语在 <code>ai-director-craft/references/长视频连贯性.md</code>，SSIM 数值在 <code>ai-director-craft/scripts/extract_lastframe.py</code>。</p>
+  <p><strong>「台词意图三问」实际列 4 项</strong>：第 ④ 项「语者 ID <code>(S1)/(S2)</code>」是 TTS 工程要求，不是「三问」的第三问，教学时别并进计数。</p>
+</div>
+
+<h2 id="s2"><span class="num">02</span>第一层：剧本创作 —— 让戏成立</h2>
+
+<p class="big">这一层唯一要解决的问题是<strong>「值不值得拍」</strong>。所有机检都查不了的病（动机、逻辑、节奏平、人物没魂）都在这里，也只在这里治。</p>
+
+<h3>2.1 动笔前四道卡（答不出不许落笔）</h3>
+
+<table>
+<tr><th>卡</th><th>内容</th><th>判据</th></tr>
+<tr><td><strong>五问卡</strong><br><span class="dim">每镜一行</span></td><td>Q1 我看什么 / Q2 我为什么看 / Q3 观众此刻该知道什么 / Q4 信息是新的还是重复的 / Q5 只能删一镜删哪镜</td><td>答不出＝在赌，赌输的返工成本是生成的十倍。机检 C1–C6：缺表头 / 有空值 / <strong>时长零方差</strong>（PPT 味，确定性失败，CV &lt; 0.10 黄）均报红黄。</td></tr>
+<tr><td><strong>写作五条铁律</strong><br><span class="dim">§00b</span></td><td>① 一人一腔 ② 钩子 0–10 秒 ③ 情绪落成可拍动作/物件 ④「长期没被发现」必须给硬规则 ⑤ 主动行为有代价 + 给下一集留规则</td><td>遮住角色名能听出是谁在说吗？摄影师知道手往哪放吗？这集结束时，下一集玩什么规则？<br><strong>元规则：先立规则，再谈情绪。没有规则的克制只是慢。</strong></td></tr>
+<tr><td><strong>严谨创作十问</strong><br><span class="dim">§00c</span></td><td>参考片匹配 / 今天要解决的具体事 / 能力从哪来 / 怕的时候身体怎么反应 / 谁在自私 / 代价谁承担 / 暴力发力链 / 身体接触相对方位+遮挡 / 台词触发与给脸 / 删掉会漏什么</td><td>十问因连续四次翻车而立（赔率无来源、女主无来由淡定、咬颈拍成接吻、咬人拍成闻头发）。<strong>共同病根：用印象代替检查。</strong></td></tr>
+<tr><td><strong>因果 / 台词 / 前后文</strong><br><span class="dim">§A §B §C</span></td><td>状态突变三问：因什么触发 → 可见过程 → 结果到底是什么<br>台词三问：为什么说 → 说给谁、想让对方做什么 → 潜台词<br>2 秒律：setup 后 <strong>2s 内</strong>出 payoff；payoff 前 <strong>2s 内</strong>出 trigger</td><td>三问答不全，不许写「XX 突然倒下」。每句 VO 必须有视觉落点，且台词<strong>内联在所属 [Shot N] 块内</strong>（堆段尾＝模型自由安放，实测出「马后炮台词」）。</td></tr>
+</table>
+<div class="src">来源：<code>ai-director-craft/references/生成前强制卡.md</code> §00 / §00b / §00c / §A / §B / §C / §C4；<code>ai-director-craft/SKILL.md</code> §一；<code>ai-director-craft/scripts/五问卡检查.py</code>。</div>
+
+<h4>看得懂三坐标（开场 30 秒硬表）</h4>
+<table>
+<tr><th>秒位</th><th>0–3s</th><th>3–10s</th><th>10–20s</th><th>20–30s</th></tr>
+<tr><td><strong>交付</strong></td><td>人 + 异常（世界出了什么事）</td><td>他要什么（她凭什么活）</td><td>阻碍（谁在逼她）</td><td>第一次碰撞</td></tr>
+</table>
+<p><strong>开场立麻烦，不立人物。</strong>奇观 3 秒，问题 30 秒；前 30 秒禁「处境 +1」。观众在这 30 秒里<strong>新知道哪 3 件事</strong>？答不出 3 件＝有 20 秒是废的。关系要在 <strong>3 秒</strong>读懂，谁 / 要什么 / 发生什么了分别落在前 5s / 前 15s / 前 30s。</p>
+
+<h3>2.2 结构骨架：硬参数</h3>
+
+<table>
+<tr><th>项</th><th>参数</th><th>说明</th></tr>
+<tr><td>四幕占比（80 集基准）</td><td>20% / 35% / 25% / 20%（1–15 / 16–45 / 46–65 / 66–80）</td><td>60 / 100 集各有换算表；长档集数减半、占比不变</td></tr>
+<tr><td>单元帽</td><td><strong>单个矛盾最多烧 20–30 集</strong>（6 回合 × 3–5 集）</td><td>拖过 30 集观众从「憋屈」变「疲劳」；长档折半 10–15 集</td></tr>
+<tr><td>六档阶梯</td><td>证据烈度 6 档 + 反驳成本 6 档，<strong>每回合双升档</strong></td><td>两档都不升＝废回合；攻守转换点在该单元<strong>第 4 回合</strong></td></tr>
+<tr><td>付费墙</td><td>80 集：10–15 / 28–32 / 55–58</td><td>断在<strong>反击前 0.5 秒 / 掉马一瞬间</strong>，严禁断在爽完之后；付费后下一集<strong>前 15 秒必须兑现</strong></td></tr>
+<tr><td>前三集</td><td>E1 受害+立场（<strong>90 秒内观众知道帮谁恨谁</strong>）/ E2 证据回放 / E3 冲突升级</td><td>每集 1–2 个贯穿物证；不用悬念问句断章</td></tr>
+<tr><td>15 秒换挡四拍</td><td>0–15 抓人立事 / 15–45 正面交锋 / 45–85 亮牌翻转 / 85–110 余波钩子</td><td><strong>前 5 句内必须报出具体数字或死线</strong>（「十万救命钱」「下午三点封门」）</td></tr>
+<tr><td>防原地打转</td><td><strong>每隔 15–30 秒</strong>，筹码 / 证据 / 双方站位必须有一次肉眼可见变化</td><td>严禁同集换地方继续用同样理由吵同一件事</td></tr>
+<tr><td>爆款节奏对标</td><td><strong>中点必须让主角真输一次</strong>；反转 <strong>≥2</strong> 且首反转 <strong>≤45s</strong>；群像 <strong>≥2 种</strong>不同反应</td><td>一路顺赢＝平铺；答不出「这一拍比上一拍多了什么筹码」即重写</td></tr>
+<tr><td>档位体量</td><td>标准 90–120s / 长档 150–195s / 漫剧 60–90s</td><td>语速锚 <strong>4.5 字/s</strong>；局部上限 ≈95 字/15s；对白时间占比宜 60–75%</td></tr>
+</table>
+<div class="src">来源：<code>short-drama-factory/references/hongguo-beat-sheet.md</code> §一~§四；<code>emotion-flow-roundtrip.md</code> §二~§五；<code>first-three-eps-beat-card.md</code>；<code>ai-director-craft/references/翻车实证库.md</code> §2032/§2051/§2052。</div>
+
+<h3>2.3 台词与画面：把「情绪」翻译成「物证」</h3>
+
+<div class="grid">
+  <div class="card"><div class="h b">静音自检</div><div class="d">只留 <code>△</code> 行读一遍，<strong>看不懂戏就是画面没支撑</strong>。每条 △ 净字 ≤40，必须带可见物理结果或肢体对抗，命中三大锚点之一：A 物理结果与视觉奇观 / B 身份反差与手头忙活 / C 物证亮牌与肢体对抗。</div></div>
+  <div class="card"><div class="h b">台词七维</div><div class="d">常规攻防句 <strong>12–18 字</strong> / 短促快刀句 <strong>3–6 字</strong> / 爆发金句 <strong>8–12 字</strong> / 单气口硬红线 <strong>≤25 字</strong>。设定词与黑话<strong>当句或下一句</strong>翻成大白话后果（多少钱、判几年、谁死谁活、归谁管）。</div></div>
+  <div class="card"><div class="h b">静物不是动作</div><div class="d">无效微动作黑名单：眼神微动 / 微微一怔 / 若有所思 / 嘴角微扬 / 叹了口气 / 把杯子推了半寸。每 <strong>2–4 句</strong>对白必须穿插 1 条实质性 △；连续纯对白 <strong>&gt;6 行</strong>即 E24 告警。</div></div>
+  <div class="card"><div class="h b">一人一腔</div><div class="d">遮住角色名读三句，听得出是谁吗？16 岁学妹不能说「可别人的，都有人念」这种创作者金句；她只能说「姐，直播呢」「锁没撬啊」。</div></div>
+</div>
+
+<h3>2.4 人物与反派：机检全绿也漏掉的那一层</h3>
+
+<div class="callout bad">
+  <div class="t">四次「读者在位」都发生在机检全绿时</div>
+  <p><code>E1–E26 / S1–S8 / H1–H5</code> 查体量、气口、动作密度、钩子等级，<strong>没有任何一条问「做这个动作的人图什么」，也没有一条问「这一拍和上一拍差在哪」</strong>。新维度不来自扩大检查项，来自<strong>不知情的人真的读一遍</strong>。</p>
+</div>
+
+<table>
+<tr><th>铁律</th><th>判据</th></tr>
+<tr><td><strong>反派动机 · 两问</strong></td><td>① 这招<strong>对他自己有什么好处</strong>？答不出即重写，不许用「他就是坏 / 想刁难」顶替。② <strong>他凭什么觉得这么做是在护人</strong>？<br>禁「怕败露 / 心虚遮掩」式动机（那等于他知道自己错了）；改<strong>理念自洽 + 身不由己</strong>，且他自己也被同一套规则拿捏、画面给物证。障碍挂<strong>制度 / 资源规则</strong>，不挂临时使绊；禁掌权者接无收益对赌，改「不阻拦 + 顺水加压」；第二刀<strong>换维度</strong>（水 → 册 → 县衙），禁恼羞成怒。验收：「<strong>她赢的是不是正好是他最怕的</strong>」。</td></tr>
+<tr><td><strong>人物灵魂 · 五件</strong></td><td>每个有名角色齐备「<strong>理念 / 私事软肋 / 可见物证 / 内战式小动作 / 全季弧光</strong>」。对手必须<strong>自认为对 + 身不由己</strong>，与主角<strong>理念对撞</strong>而非善恶对撞；「更大的手」归第三方，不回扣反派。<strong>每集每人 ≥1 次「为自己目标」的动作</strong>，验收问「抽掉主角他这一场还有事做吗」。H3 <code>subject_definitions</code> 每角色三句：外在标识 + 核心欲望 + 一处软肋。</td></tr>
+<tr><td><strong>去 AI 味的本质</strong></td><td>AI 味 ＝ <strong>编舞</strong>。把「姿势清单」改成「<strong>目标 + 阻碍 + 有机小动作</strong>」。必过 7 问：筹码和代价不用脑补就懂吗 / 对手有没有翻面点 / 灯有没有立场 / 每个角色（含反派）有没有自己的紧张小动作 / 主角反应有没有<strong>前置</strong> / 挣扎是内战式还是干净定格 / 全片有没有<strong>至少一个漏出的失控瑕疵</strong>。</td></tr>
+<tr><td><strong>对标落成参数</strong></td><td>禁止只写「对标爆款」空话。落成：四挡秒位 / 反转次数 / 蓄放比 / 锚点命中率 / 对手动作档数。</td></tr>
+</table>
+<div class="src">来源：<code>ai-director-craft/references/翻车实证库.md</code> §1999 / §2032 / §2051 / §2061；<code>去AI味_人物灵魂.md</code> §〇~§三。</div>
+
+<h3>2.5 机检速查：E1–E26 / S1–S8</h3>
+<p><span class="tag r">FAIL 必须修</span><span class="tag y">WARN 人工复核</span><span class="tag">NOTE 不要求修改</span>　完整定义以两份脚本的 docstring 为准，SKILL.md 简表只作交叉印证。</p>
+
+<table>
+<tr><th>码</th><th>管什么</th><th>级</th><th>码</th><th>管什么</th><th>级</th></tr>
+<tr><td>E1</td><td>正文体量参考带（低于 0.5 倍＝极端空稿 FAIL）</td><td><span class="tag y">W/F</span></td><td>E14</td><td>独白写交代设定 / 抽象情绪</td><td><span class="tag y">W</span></td></tr>
+<tr><td>E2</td><td>单句台词 ≤25 字</td><td><span class="tag y">W</span></td><td>E15</td><td>前 3 秒出现独白 / 旁白</td><td><span class="tag r">F</span></td></tr>
+<tr><td>E3</td><td>场景数 ≤2</td><td><span class="tag r">F</span></td><td>E16</td><td><strong>时长虚标</strong>：标称 &gt; 可拆时长×1.20（4.5 字/s + 动作权重 + 5s 留白）</td><td><span class="tag r">F</span></td></tr>
+<tr><td>E4</td><td>黄金前 3 秒有冲突信号</td><td><span class="tag r">F</span></td><td>E17</td><td>长档时长 &lt;150 秒</td><td><span class="tag r">F</span></td></tr>
+<tr><td>E5</td><td>开篇禁词（起床 / 拉窗帘 / 太阳升起…）</td><td><span class="tag y">W</span></td><td>E18a/b</td><td>空泛情绪结果词 / 全篇无语气词</td><td><span class="tag y">W</span></td></tr>
+<tr><td>E6</td><td>断章卡点存在且含黑屏 / 悬念</td><td><span class="tag r">F</span></td><td>E19</td><td><strong>15 秒窗口</strong>连续对白 &gt;95 字</td><td><span class="tag y">W</span></td></tr>
+<tr><td>E7</td><td>【情绪流变】链条</td><td><span class="tag y">W</span></td><td>E20</td><td>单条 △ 净字 &gt;40</td><td><span class="tag y">W</span></td></tr>
+<tr><td>E8</td><td>主角台词与前集复读</td><td><span class="tag y">W</span></td><td>E21</td><td>对白 / 动作字数比 25%–70%</td><td><span class="tag y">W</span></td></tr>
+<tr><td>E9</td><td>对白行下限（标准/漫剧 4 / 长档 8）</td><td><span class="tag y">W</span></td><td>E22</td><td>台词用语 / 错别字</td><td><span class="tag y">W</span></td></tr>
+<tr><td>E10</td><td>合规红线词（一票否决直观描写）</td><td><span class="tag r">F</span></td><td>E23</td><td>②行动坚持型必须设【质疑者配角】</td><td><span class="tag r">F</span></td></tr>
+<tr><td>E11</td><td>长档中段小钩存在</td><td><span class="tag r">F</span></td><td>E24</td><td><strong>干聊断层</strong>：连续纯对白 &gt;6 行无 △</td><td><span class="tag y">W</span></td></tr>
+<tr><td>E12</td><td>独白配额（标准 1 处 ≤25 字 / 长档 2 ≤30 / 漫剧 1 ≤20；旁白 ≤1 处 ≤12 字）</td><td><span class="tag r">F</span></td><td>E25</td><td>谜语黑话未翻译成大白话后果</td><td><span class="tag y">W</span></td></tr>
+<tr><td>E13</td><td>独白 / 旁白连排或紧贴断章</td><td><span class="tag r">F</span></td><td>E26</td><td>无效微动作（眼神微动 / 推了半寸…）</td><td><span class="tag y">W</span></td></tr>
+</table>
+
+<p><strong>保护性反例 NOTE（不要求修改）</strong>：N12 碎句化（≥5 行每行 ≤4 字）/ N13 堆动作（≥12 行且均 ≤14 字）/ N14 贴下限。<br>
+<strong>冲突形态放宽</strong>：只有 ②行动坚持型放宽（E9 长档 8→4、E21 下限 25%→10%、E16 动作拍权重 ×4.0s、E23 必设质疑者配角、N13 豁免）；混合型 E9 长档 8→6、E21 下限 15%、权重 ×2.5s。</p>
+
+<table>
+<tr><th>S 码</th><th>台账管什么</th><th>S 码</th><th>台账管什么</th></tr>
+<tr><td>S1</td><td>伏笔「拟收」超期（当前集 &gt; 拟收 + 3）</td><td>S5</td><td>断章缺失逐集扫描</td></tr>
+<tr><td>S2</td><td>伏笔废置无说明</td><td>S6</td><td>付费墙落位（区间内无「墙」标记）</td></tr>
+<tr><td>S3</td><td><strong>死人开口</strong>（人物账状态死/失踪，其后集仍有对白）</td><td>S7</td><td><strong>四表齐全</strong>（伏笔 / 人物 / 道具 / 世界观规则账）</td></tr>
+<tr><td>S4</td><td>人物无档案</td><td>S8</td><td><strong>反转手段轮换</strong>：相邻 3 集内复用同一 [A–I] 标签</td></tr>
+</table>
+<div class="src">来源：<code>short-drama-factory/scripts/validate_episode.py</code>（docstring 含 E1–E26 / N12–N14 与全部常量）、<code>validate_series.py</code>（S1–S8 + WALL_RANGES）；<code>references/conflict-modes.md</code> §三/§四。</div>
+
+<h2 id="s3"><span class="num">03</span>第二层：脚本创作 —— 让戏能拍</h2>
+
+<p class="big">这一层唯一要解决的问题是<strong>「这句话摄影师能不能执行 / 模型能不能画出来」</strong>。它是一次<strong>翻译</strong>，不是「再想想」——四族替换法是确定的、可机检的。</p>
+
+<h3>3.1 转换：丢什么、加什么</h3>
+
+<table>
+<tr><th>剧本里的写法</th><th>分镜脚本里必须改成</th><th>为什么</th></tr>
+<tr><td>「她很害怕」「他意识到不对」</td><td>可见微表情 + 肢体动作 + 物理后果（<code>她把单子压到摞底</code>）</td><td>模型画不出「害怕」和「意识到」</td></tr>
+<tr><td>「远处传来警笛声」「BGM 渐起」</td><td>可见声源动作 + 人的反应</td><td>声音本身不是画面</td></tr>
+<tr><td>「因为她迟到所以被骂」</td><td>拆成前后两个镜头（先给因，再给果）</td><td>画不出「所以」</td></tr>
+<tr><td>「多年以后」「回忆里」「时光流逝」</td><td>转场卡 / 字幕 / 同一物件跨时空</td><td>画不出时间跨度</td></tr>
+</table>
+
+<h3>3.2 D1–D8：能不能拍的机器判据</h3>
+<table>
+<tr><th>码</th><th>判据</th><th>级</th><th>码</th><th>判据</th><th>级</th></tr>
+<tr><td>D1</td><td>心理动词族（仿佛 / 似乎 / 心想 / 意识到 / 顿悟 / 感到 / 觉得 / 想起…）</td><td><span class="tag r">🔴</span></td><td>D5</td><td>同一镜头单元 ≥2 个动作动词</td><td><span class="tag y">🟡</span></td></tr>
+<tr><td>D2</td><td>纯听觉族（声音很轻 / 回声悠长 / BGM 渐起 / 寂静无声…）</td><td><span class="tag r">🔴</span></td><td>D6</td><td>同镜 ≥2 个不同景别族 / 景别切换与 rack focus 挤在同一 clip</td><td><span class="tag y">🟡</span></td></tr>
+<tr><td>D3</td><td>因果转折连接词（因为 / 所以 / 虽然 / 但是 / 却 / 除非…）</td><td><span class="tag y">🟡</span></td><td>D7</td><td>缺竖屏硬约束声明（全稿只判一次）</td><td><span class="tag y">🟡</span></td></tr>
+<tr><td>D4</td><td>非具象时空（多年以后 / 时光流逝 / 梦境中 / 前世…）</td><td><span class="tag r">🔴</span></td><td>D8</td><td>全稿景别种类 &lt;3（缺 coverage 三件套）</td><td><span class="tag y">🟡</span></td></tr>
+</table>
+
+<div class="callout key">
+  <div class="t">最值得学的一条设计：区块分流</div>
+  <p><strong>同一个抽象词在不同区块合法性不同。</strong>「她很害怕」在<strong>画面描述区</strong>＝红；在<strong>台词区</strong>「好像有人在看」＝完全合法（角色口语）；<code># 台词意图三问:</code> 里的潜台词<strong>本来就该抽象</strong>。全稿扫词表 = 假红淹没真红。<br>
+  实现上 <code>picture_area()</code> 只取「发生什么」+「镜头给谁」判 D1–D7；<code>dialogue_area()</code> 取「谁说什么」，不判。</p>
+</div>
+
+<h3>3.3 分镜剧本体例（可直接复制）</h3>
+<div class="cp-bar"><button class="cp-btn" type="button" onclick="cpCopy('prompt-1',this)"><span class="n">#1</span><span class="lab">一键复制本段提示词</span></button></div><pre id="prompt-1"><code>9:16 竖屏 · 顶部留白 12% · 字幕避让底部 20% · 眼睛落在中间 1/3 高度带
+
+### S01 · 00:00–00:10
+# 本段麻烦: 封门广播响了，她手里的名单上出现自己的名字
+# 观众须知: 名字被念到的人，三分钟内不进闸就会消失
+# 悬置问题: 她要不要报出邻座那个人的名字
+# 语者: S1 小杨 / S2 陆衡
+
+- **发生什么**：闸机红灯亮起，纸面第七行墨迹自己洇开。她把名单压到摞底，右手攥住票根不动。
+- **谁说什么**：
+  (S1) 小杨（气声、语速快）：「第七行……是我。」
+  (S2) 陆衡（低、稳）：「别抬头，先数灯。」
+- **镜头给谁**：特写 100mm 低角度 → 名单墨迹洇开 → 过肩中近景 50mm → 闸机红灯 → 特写她攥票根的手（保持不动）
+# 台词意图三问: 为什么说／说给谁／潜台词
+
+### S02 · 00:10–00:20
+（同上三件套，段首必须接住上一段末态）</code></pre>
+
+<div class="callout warn">
+  <div class="t">体例别装错门禁</div>
+  <p>分镜脚本 <code>script_shotlist</code> <strong>不吃 <code>validate_episode.py</code></strong>——E1（正文体量 0）和 E6（缺断章卡点）是 factory 体例专属，硬扫会固定报两条结构性假红。<strong>那不是稿子的错，是门禁装错了位置。</strong>格式契约四条纪律：只判吃不吃得进 / <strong>SKIP 必须打印理由与证据，绝不静默</strong> / 未声明或置信度 &lt;0.6 默认 RUN / <strong>全阶段全 SKIP 判 <code>SKIP(无适配门禁)</code> 而不是 PASS</strong>。</p>
+</div>
+
+<h3>3.4 镜头卡的硬约束</h3>
+<table>
+<tr><th>维度</th><th>参数</th></tr>
+<tr><td>动作预算</td><td>4–5s 装 1 个动作 / 6–8s 装 2 个 / 10s+ 装 2–3 个 / <strong>≥4 个必须拆</strong>。高级写法是<strong>状态转移</strong>（起始状态 → 可见动作 → 结束状态），结束状态告诉生成器下一步必须保持什么。</td></tr>
+<tr><td>画面六层</td><td>每镜 ≥2 空间层（关键镜 3 层）/ ≥1 介质（尘·汽·烟·雨·反射）/ <strong>2 样磨损 + 1 样杂物</strong> / 焦段机位运动 / 三层光（主光+实用光+轮廓光）/ 单一色彩基调低饱和。别写「破旧」，写「哪儿破」。</td></tr>
+<tr><td>焦段与机位</td><td>环境 24–28mm / 人物 50–85mm / 特写 100mm。低角度＝压迫、平视＝客观、俯拍＝审判（<strong>暴力戏禁用俯拍</strong>）。中景及全景<strong>严禁 90° 正侧</strong> → 改 30°–60° 斜角。</td></tr>
+<tr><td>竖屏硬约束</td><td>9:16 定版；宽高比 0.56，横向信息被砍掉约 2/3；<strong>特写占比 ≥50%</strong>；安全区上下各留 ~12%；左右对峙改<strong>前后纵深或过肩</strong>，留白走上下不走左右。<strong>构图描述里出现「左边/右边」，在竖屏里就是错的，重写。</strong></td></tr>
+<tr><td>镜头链</td><td>事件段必须拆 ≥2 镜连续链；结果动作必有前置原因（<strong>先「倒 / 伤 / 袭」才有「扶 / 护 / 救」</strong>）；每两镜之间一句可见桥接动作；一段出现 ≥3 种运镜＝黄（均衡稀释）；同景别 ≥3 镜＝黄。</td></tr>
+</table>
+<div class="src">来源：<code>h3-shot-detail/SKILL.md</code> L43–L156；<code>镜头级生成规范.md</code> L180–L194；<code>ai-director-craft/references/翻车实证库.md</code> L2403–L2405；<code>ai-director-craft/scripts/分镜可拍机检.py</code>。</div>
+
+<h3>3.5 群戏：站位必须由程序写</h3>
+<p><strong>触发条件</strong>：同场 ≥3 人 / 有座位关系 / 需要「谁先在场」。单人镜头、双人对峙、空镜不触发。<strong>只排开场那一刻</strong>，中途谁站起来归分镜。方位一律按场景说（东南西北、在哪件东西旁），<strong>不按画面说左右</strong>——机位一换就翻。</p>
+<table>
+<tr><th>8 道门禁</th><th>判据要点</th></tr>
+<tr><td>1 / 2 / 3</td><td>每个地点认图且 <strong>4–20 件</strong>东西 / 名字不重复、框合法 / 每场地点都有认图结果</td></tr>
+<tr><td>4 / 5</td><td>出场人物不多不少（与 cast 及剧本一致）/ 每人都定了在不在场且至少一人在场</td></tr>
+<tr><td>6 / 7 / 8</td><td>在场的人落在认出来的东西上，方位 / 坐站 / 朝向合法 / 同一侧 <code>along</code> 至少拉开 <strong>0.12</strong> / 群演人数为整数且写明在哪</td></tr>
+</table>
+<div class="callout">
+  <div class="t">为什么走位句不能让模型编</div>
+  <p>短剧每段视频是一次独立生成，<strong>H3 每段零记忆</strong>。群戏里「第一段桌边多出五个没名字的宾客、第三段端酒的人穿着主角的衣服」——走位句一字不差地交接也没用，因为每一场第一段的那一句是分镜自己编的，人看不到、改不动。<code>seed</code> 做确定性事实搬运，<code>blocking</code> 由程序按站位写出句子，分镜<strong>照抄</strong>。</p>
+</div>
+<div class="src">来源：<code>novel-staging/SKILL.md</code> L44–L128；<code>references/staging-pass.md</code>；<code>short-drama-pipeline/references/技能使用时机表.md</code> L50–L54。</div>
+
+<h2 id="s4"><span class="num">04</span>第三层：AI 投喂稿 —— 让模型能执行</h2>
+
+<p class="big">核心原则一句话：<strong>抽象层级镜像 —— 生成指令的抽象度 = 输出画面的抽象度。想拿镜头，指令先降到镜头级。</strong></p>
+
+<h3>4.1 H3 官方六段式（字段顺序固定，不得重排）</h3>
+<table>
+<tr><th>#</th><th>字段</th><th>写什么</th><th>长度 / 语言</th></tr>
+<tr><td>1</td><td><code>subject_definitions</code></td><td><code>&lt;Subject N&gt;</code> / <code>&lt;Picture N&gt;</code> / <code>&lt;Video N&gt;</code> / <code>&lt;Audio N&gt;</code> 各一行，说明标签所指与要遵循的特征；<strong>标签一旦分配，六段里含义全程不变</strong></td><td>每个需追踪内容一条 · 英文</td></tr>
+<tr><td>2</td><td><code>summary</code></td><td>一句英文短段落，以<strong>方括号任务类型前缀</strong>开头：<code>[reference generation]</code> / <code>[... + keyframe completion]</code></td><td>一个短段落 · 英文</td></tr>
+<tr><td>3</td><td><code>retention_analysis</code></td><td>每条参考如何保留，固定关系标记：<code>fully_preserved</code> / <code>partially_preserved</code> / <code>attribute_transfer</code> / <code>weak_reference</code>；音频 <code>fully_copy</code> 等</td><td>每标签一行 · 英文</td></tr>
+<tr><td>4</td><td><code>detailed_description</code></td><td><strong>主正文</strong>：按播放顺序逐镜写构图 / 主体位置 / 环境与光照 / 动作与状态变化 / 运镜 / 当前声音 / 参考生效点。开头 1–2 句定风格（写在 <code>[Shot 1]</code> <strong>之前</strong>）；<code>[Shot 1]</code> 无时间戳，后续 <code>[Shot N] At MM:SS.mmm</code></td><td><strong>350–500 English words / ≤500 词</strong>（超了会漏指令）· 英文</td></tr>
+<tr><td>5</td><td><code>overall_soundscape</code></td><td>环境音 / 物理动作音 / 非语言人声；<strong>对白与特定镜同步的声音不在此重复</strong></td><td>1–4 句 · 英文</td></tr>
+<tr><td>6</td><td><code>non_diegetic_music</code></td><td>只写乐器 / 速度 / 节奏 / 强弱变化；<strong>禁抽象情绪词、禁解释配乐的情绪功能</strong></td><td>1–3 句 · 英文</td></tr>
+</table>
+<div class="src">来源：<code>minimax/references/h3-ref2va-prompt-guide.md</code> §2–§5；<code>h3-ref2va-official-en.txt</code>；<code>h3-base-prompt-guide.md</code> §4.3–§4.7；<code>minimax/SKILL.md</code> L75–L82 / L175。</div>
+
+<div class="callout bad">
+  <div class="t">最常见的写法错误</div>
+  <p>把 <code>detailed_description</code> 写成<strong>剧情梗概</strong>或参考关系清单（官方明令禁止）；词数 &gt;500 漏指令；运镜堆标签而不是写自然英文动作句（三维度 = 运动类型 + <code>with small/large amplitude</code> + <code>at slow/fast speed</code>）。<strong>「只写动作+运镜+情绪+光影，不写外貌词」——外貌由参考图锁定。</strong></p>
+</div>
+
+<h3>4.2 对白与图槽契约</h3>
+<div class="cp-bar"><button class="cp-btn" type="button" onclick="cpCopy('prompt-2',this)"><span class="n">#2</span><span class="lab">一键复制本段提示词</span></button></div><pre id="prompt-2"><code>subject_definitions:
+&lt;Subject 1&gt;: 小杨，车站售票员，深灰制服，左袖口磨白。
+&lt;Subject 2&gt;: 陆衡，同行者，深色外套。
+&lt;Subject 3&gt;: 站台场景，冷白荧光频闪、地面湿反光。
+&lt;Picture 1&gt;: 首帧构图锚 —— 闸机红灯与名单特写。
+
+detailed_description:
+[Shot 1] ...
+The young woman with a quiet, breathy voice (S1) says: &lt;d&gt;[Chinese] 第七行……是我。&lt;/d&gt;
+...
+[Shot 3] At 00:04.200, ...
+&lt;Subject 2&gt; (S2), in a low steady voice, says: &lt;d&gt;[Chinese] 别抬头，先数灯。&lt;/d&gt;</code></pre>
+<ul>
+<li><strong>说话人身份、音色、语速、ID、动作、语气全写在 <code>&lt;d&gt;</code> 外</strong>；稳定 ID <code>(S1)(S2)</code>，多人同说 <code>(S1,S2)</code>，从不发声的角色不给 ID。</li>
+<li>画外音固定短语 <code>says in an off-screen voiceover</code>，且<strong>每个画外 <code>&lt;d&gt;</code> 后必须紧跟</strong> <code>while his lips remain completely closed</code>；台词跨切用 <code>&lt;scenetrans&gt;</code>，结尾截断用 <code>&lt;cutoff&gt;</code>。</li>
+<li>画内可见文字（招牌 / 霓虹）用英文双引号保留原文，<strong>不用于包台词</strong>。</li>
+<li><strong>图槽最多 9 个</strong>：人物类 4–5 个，每段基础 5 槽、群像扩到 9。<code>&lt;Picture N&gt;</code> 只在图本身充当首帧/关键帧/构图锚时独立成行；只定义人物场景服装风格的，引到对应 <code>&lt;Subject N&gt;</code> 里，不建独立条目。</li>
+<li><strong>帧桥双锚点永不砍</strong>：上段末帧 A（<code>last_S{n}.png</code>）+ 角色定妆图 B；9 槽不够时优先砍场景 → 再砍配角。</li>
+<li>官方支持 <strong>4–15 秒</strong>，描述总时长必须匹配请求视频长度；本机 16G 显存约定 <strong>5s × 3 段拼 15s</strong>，单段 15s 易爆显存。</li>
+</ul>
+
+<h3>4.3 R1–R16：镜头级细节与四大症状根治</h3>
+<table>
+<tr><th>症状</th><th>根治手法</th></tr>
+<tr><td class="r"><strong>大纲骨架 / 无画面</strong></td><td>抽象层级镜像 → R1 四项必答 + 禁摘要式跳接（然后/接着/之后/最后/随后/转眼）、每两镜一句可见桥接动作 → R4 画面六层 → R11 全局六节点 N1–N6（动机→环境→遭遇→冲突→解决+看点→转场）→ R6 事件段拆 ≥2 镜 → R2 逐镜景别+机位+运镜+9:16。</td></tr>
+<tr><td class="r"><strong>人偶 / 配角像路边人</strong></td><td>R5 突发下写生理反应（瞳孔缩 / 喉头滚动 / 别过脸 / 肩绷 / 屏息）；角色有自主算计（试探 / 隐瞒 / 私心 / 留一手）；<strong>禁「站定凝视 / 呆看 / 木然」</strong>（红）；同框每个人都要有 micro-life（呼吸 / 眨眼 / 重心 / 视线飘移 / 手指小动），无台词的人也要活。</td></tr>
+<tr><td class="r"><strong>鬼畜揣兜（持物来回）</strong></td><td><strong>禁止「动词 + 地点」写法</strong>（<code>clench ticket against pocket</code> / 揣兜 / 压在胸口）——模型把动词当成反复执行的动作。改：<code>his right hand is already closed tight around the ticket stubs, held still against his thigh; his hand does NOT put them in or out, does NOT fidget</code>。<code>in and out / 来回 / fidget</code> → <strong>红</strong>。</td></tr>
+<tr><td class="r"><strong>拖沓 / 无钩子</strong></td><td>R7 砍纯过场废镜；<strong>每 10s 段 ≥1 个看点</strong>；R8 黄金 3 秒、<strong>开头 80 字符直接炸</strong>、强人设标签、完播钩子；精彩三维度（威胁擦过主角 / 共情锤 / 计时炸弹写进画面）；<strong>信息差钩子</strong>优先（镜头拍到威胁，角色蒙在鼓里）。</td></tr>
+</table>
+<p><strong>R14b 横屏改 9:16 是改编不是改标签</strong>：《蚀轨》15 个文件曾有 <strong>383 处</strong> <code>frame-left/frame-right</code> 横屏记账法。五条：左右对峙→前后纵深或过肩（权力关系用高低表达）/ 空镜 establishing→删或压到 ≤0.5s 且必须有事件 / 横向运镜→推拉升降跟 / 负空间走上下 / <strong>特写占比 ≥50%</strong>。</p>
+<div class="src">来源：<code>h3-shot-detail/SKILL.md</code> L13–L156；<code>references/镜头级生成规范.md</code>；<code>scripts/skeleton_guard.py</code>。</div>
+
+<h3>4.4 静默降级清单（不报错，但片子废）</h3>
+<table>
+<tr><th>静默降级</th><th>下游表现</th><th>该在哪层拦</th></tr>
+<tr><td>画面描述区留「她很害怕」</td><td>表情空洞、背景模糊，全程无报错</td><td><code>分镜可拍机检.py</code> D1 红（只扫画面描述区）</td></tr>
+<tr><td>检查器装错体例，认不出时报红而非 SKIP</td><td>假红淹掉真红，四个 stage 在真稿上全卡死</td><td>格式契约 + SKIP 必须打印理由与证据</td></tr>
+<tr><td>全阶段全 SKIP 被当成 PASS</td><td>没被任何闸门看过的稿子一路绿灯到出片</td><td>纪律 4：判 <code>SKIP(无适配门禁)</code>，不是 PASS</td></tr>
+<tr><td>一个 <code>&lt;d&gt;</code> 塞多句</td><td>H3 拆成多段乱停顿（实测 0.05s / 1.35s），形式检查全绿</td><td>按镜拆、一句一个 <code>&lt;d&gt;</code></td></tr>
+<tr><td>为口型砍台词（照过期 ≤50 字写）</td><td>全片 3.0 字/秒、10 秒里 7 秒没人说话、人物站桩</td><td>45–70 字/10s，下限才是纪律</td></tr>
+<tr><td>槽位写着、图根本没产</td><td>H3 自己编一张脸（Ref2VA 最常见的崩法）</td><td><code>asset_manifest_check.py</code>：槽位 ≤9 / 文件真在 / 引用已登记</td></tr>
+<tr><td>形式全绿但段间断裂</td><td>《三分钟》三处断点，文字层机检一条没查出</td><td><code>extract_lastframe.py --check-bridge</code>：<strong>SSIM &gt;0.6 放行 / 0.4–0.6 偏弱 / &lt;0.4 回炉</strong></td></tr>
+<tr><td>判据方向性错误</td><td>真稿《墨未干》8 段里 5 段被误报，好稿从此没人愿意看检查器输出</td><td><strong>先拿真稿跑一遍，再看自检</strong>；方向性错误比漏报更贵</td></tr>
+</table>
+
+<h2 id="s5"><span class="num">05</span>门禁、闸门、三停点</h2>
+
+<table>
+<tr><th>闸门</th><th>内容</th><th>谁把关</th></tr>
+<tr><td>0 · 想法</td><td>五问卡：谁 / 要什么 / 卡在哪 / 怎么翻 / 钩子</td><td><code>ai-director-craft</code></td></tr>
+<tr><td>1 · 文本</td><td>factory E1–E26 + 台账 S1–S8</td><td><code>short-drama-factory</code></td></tr>
+<tr><td>2 · H3</td><td><code>skeleton_guard.py</code> R1–R16 + <code>check_h3.py</code> + <code>gate_check.py --model h3</code>，<strong>0 红</strong></td><td><code>h3-shot-detail</code> / <code>sd-qc-engine</code></td></tr>
+<tr><td>3 · 成片</td><td><code>verify_render.py</code>（有人声 / 有运动）+ 人眼抽帧</td><td><code>comfyui-run</code> + <code>ai-director-craft</code></td></tr>
+</table>
+
+<div class="callout key">
+  <div class="t">三停点：只有人能拍</div>
+  <p><strong>① 结构钩子</strong>：这一集的钩子成不成？让人想不想往下看。<strong>② 关键节拍</strong>：打戏 / 对峙的赌注是什么、押在谁身上、错位在哪。<strong>③ 交付确认</strong>：黄灯逐条认不认？段缝提示项接不接？写明理由。<br>红灯未清零时三停点不适用——先清红灯。<strong>「机检全绿 ≠ 能交付」是本套体系的地基，不是免责声明。</strong></p>
+</div>
+
+<h3>机检查什么 / 人查什么</h3>
+<table>
+<tr><th>机器能判</th><th>机器判不了（必须人眼）</th></tr>
+<tr><td>体量、语速、格式、字段齐全、标签越界、景别种类、时长方差、词表命中、文件是否真在、SSIM 数值</td><td>这招对他有什么好处 / 他凭什么觉得在护人 / 这一拍比上一拍多了什么筹码 / 静音看 △ 能不能懂戏 / 删掉会漏什么 / 抽掉主角他这一场还有事做吗 / 哪一刻觉得假</td></tr>
+</table>
+<p><strong>产能纪律</strong>：写 1 段 : 审 1 段 = <strong>1 : 5</strong>（写 10 分钟，审 ≥50 分钟）；一晚最多交付 4–5 段「真看过的」；关键段（开场 / 转折 / 奇观）必须 <strong>2–3 take</strong> 挑镜；每完成一集给<strong>一个不懂 AI 的人</strong>看，只问「哪一刻你觉得假？」——<strong>他的答案优先于机检结论</strong>。</p>
+
+<h3>声音与后期（容易漏的一层）</h3>
+<p>三层电平唯一口径：<strong>对白 0 dB &gt; 动作音效 −6 dB &gt; 环境声景与 BGM −14 ~ −18 dB</strong>；BGM 在对白爆发时自动避让（Ducking）；<code>SILENCE</code> 也是一层设计。画内对白逐字不改；<strong>画外 OS/VO 发声时画面角色必须闭口</strong>；VO+OS 占声音容量 ≤30%、60–80 字/分钟。情绪爆点后给 <strong>0.5–2 秒</strong>反应空间；技巧型转场<strong>单集 ≤3 处</strong>，为转而转 = 违规。</p>
+
+<h2 id="s6"><span class="num">06</span>翻车实证 5 案（学得最快的部分）</h2>
+<p>库格式固定：<strong>提示词原句 → 出片现象 → 病根归类 → 修正 → 复用规则</strong>。发现废片立刻记，不攒；案例密度是护城河。</p>
+
+<table>
+<tr><th>#</th><th>现象 / 实测数值</th><th>病根</th><th>复用规则</th></tr>
+<tr><td>1<br><span class="dim">群体反应塌缩</span></td><td>全班同步尖叫，缺疑问前置拍；0–5s 教室照度逐步下降（帧 001→009 明显变暗）；音轨 <strong>max −3.2 dB / mean −19.0 dB</strong>，显著尖叫峰值</td><td><code>panic spreads through the room</code> 集合描述 → AI 反应同质化</td><td>改<strong>分阶个体链</strong>：第二排一人先抬头 → 第二人低语、另一人抓桌沿 → 后排一人单声尖叫撞翻椅子。禁 <code>all students / the whole class / everyone + scream</code>；台词锁具体位置；<strong>尖叫前预留 ≥2s 疑问铺垫</strong>；「灯不调暗」要 retention + detailed_description <strong>双重声明</strong>；单段最多 2 个明确声音事件。</td></tr>
+<tr><td>2<br><span class="dim">呼救拖成 5.5 秒</span></td><td>「救」拖三四秒才转呜呜，第 2 秒被烧进字幕；50ms 包络 <strong>0.00–5.40s 一整块连续发声</strong>；0.25s 包络 3.25s <strong>二度回峰 66%</strong>；衰减比 <strong>0.69</strong>（要 &lt;0.5 才合格）</td><td>整镜 2.5s 写 screaming 无时长约束、失声镜切太晚、没有任何「由强到弱」包络描述</td><td><code>a single syllable at full voice, under a second, already decaying as it leaves him</code> + <code>No second surge</code>；失声镜 <code>At</code> 提到 <strong>00:01.000</strong>（切点本身就是时长约束）。<strong>凡喊/叫/哭/摔/碎/铃一律「强起 → 单调衰减 → 收束」，平铺=拖、硬切=假、回峰=廉价。</strong></td></tr>
+<tr><td>3<br><span class="dim">空镜开场 → 死片</span></td><td>观众抱怨声音晚两秒；<strong>稿子机检全绿</strong>。前 3 秒运动能量 <strong>1.1</strong>（好片 7.7）、全片均值 <strong>2.5</strong>（好片 7.4）、音频起始 <strong>1.35s</strong>（好片 0.0s）</td><td>第一镜 2.5 秒推黑板，没人没脸几乎无运动；写下「第一镜给人，不给黑板」的规则却没执行</td><td><strong>「第一镜给人」是硬指标</strong>（近景 / 中近景，有脸有情绪有动作），异常放第二镜；跨空间信息用硬切，一镜一件事。验片阈值 <strong>V1 ≥5 / V2 ≤1.0s / V3 ≤4.0s / V4 ≥5</strong>。</td></tr>
+<tr><td>4<br><span class="dim">咬颈拍成接吻</span></td><td>三次递进实测：00198 两张脸贴一起像接吻、血喷车窗像喷泉；00199 像闻头发、受害者闭眼享受；00200 改形容词后仍嘴贴脸颊</td><td>只写 <code>bites his neck</code>，没写相对方位与遮挡；受害者无反抗；血落在背景玻璃</td><td><strong>两次验证的结论：只要两张脸同框且靠近，H3 的强先验就是亲密动作，改形容词无效。</strong>真正修法是<strong>不在画面里完成咬</strong>——凡「嘴接触身体」的动作（咬 / 啃 / 亲吻）一律画外或剪影；暴力改「撞击 + 声音 + 血 + 受害者反应」四件套，画外暴力必须给替代视觉（裂玻璃 / 掉落的鞋 / 血手印 / 抖动的座椅）。</td></tr>
+<tr><td>5<br><span class="dim">湿伞塞包 + 蒸发</span></td><td>2.0s 双手握伞 → <strong>2.6s 起伞彻底消失</strong>，3.0/3.4/5–6/8s 五个镜头没伞；声音层却写 <code>Water still ticking off … the folded umbrella</code>。<strong>六层机检全绿</strong>，是创作者的女朋友（完全不懂 AI）一眼看穿</td><td>只在镜 1 提伞，镜 2–5 不提 → 模型把道具丢掉；湿物收纳没写物理后果；声音在描述画面外的物体</td><td>① 会滴水的道具不许直接收进包或口袋 ②「收起来」≠「消失」，先问「这东西带水吗」 ③ <strong>声音层点名的物体，必须同时在画面里活着</strong> ④ 补道具别只补「它在哪」，要补「它在每一镜的哪」 ⑤ <strong>找一个不懂 AI 的人看片</strong>（⑦=0 禁止交付）。</td></tr>
+</table>
+<div class="src">来源：<code>ai-director-craft/references/翻车实证库.md</code> §2026-10-11 / §呼救 / §空镜开场 / §2026-10-25 三次咬颈 / §2026-10-15 湿伞。</div>
+
+<h2 id="s7"><span class="num">07</span>学习路径与练习</h2>
+
+<p class="big">别按「读完手册」学，按<strong>四步闭环</strong>练。每一步都有输入、动作、验收命令、通过判据，全部用你本机已有的脚本，不需要额外装东西。</p>
+
+<table>
+<tr><th>步</th><th>练什么</th><th>动作</th><th>验收</th></tr>
+<tr><td><strong>① 拉片</strong><br><span class="dim">建立外部裁决</span></td><td>从成片反推结构，别从规则反推</td><td>用 <code>short-drama-teardown</code> 拆一集参考片 → 逐字稿 → 骨架卡；填拉片记录表（镜号 / 起止 / 时长 / 景别 / 机位高度 / 焦段感 / 运镜 / 光比来源 / 声音进入）。<strong>三个必答</strong>：它让观众「看什么」的手段我能复现吗？它的<strong>时间轴方差</strong>是多少、我的是否零方差？它的<strong>静默拍</strong>有多长、我的够不够？</td><td>记录里必须有<strong>具体数值</strong>而非「感觉很有张力」；「如果换 AI 做会丢什么」栏<strong>空着等于没拉</strong>。参考标杆：T1 归墟 ASL 5.51s / 46% ≤2s；T2 首尔尸线 ASL 9.55s / 26% &gt;10s。</td></tr>
+<tr><td><strong>② 写剧本</strong><br><span class="dim">只练「戏成立」</span></td><td>动笔前四道卡 + 结构参数</td><td>拿《活到放学》EP01 或《规则降临·蚀轨》任一段重写：<strong>先写「这一段的麻烦是什么」</strong>，答出不许写镜头 → 出五问卡 → 答 §00c 十问 → 画四挡功能表，每挡写清「比上一挡多了什么筹码」 → 才允许写正文。<strong>中点安排主角真输一次。</strong></td><td><code>python scripts/validate_episode.py &lt;单集&gt;</code> 0 红；再<strong>人眼</strong>过三问：静音看 △ 懂不懂戏 / 反派这招对他有什么好处、他凭什么觉得在护人 / 删掉这段观众漏什么。<strong>机检全绿不算通过。</strong></td></tr>
+<tr><td><strong>③ 转脚本</strong><br><span class="dim">练「可拍性」翻译</span></td><td>把文学叙述换成物理动作</td><td>把 ② 的稿转成 <code>script_shotlist</code> 体例（用 §3.3 模板）。逐句查：心理动词 / 纯听觉 / 因果连接词 / 非具象时空 → 查表替换，不靠「再想想」。群戏 ≥3 人先跑 <code>novel-staging</code> 拿走位句，照抄不自编。</td><td><code>python "C:/Users/谭/.workbuddy/skills/ai-director-craft/scripts/分镜可拍机检.py" &lt;分镜剧本.md&gt;</code> → <code>RESULT_RED=0</code>；检查区块分流有没有把台词区的合法抽象词误报成红（<strong>假红也是缺陷</strong>）。</td></tr>
+<tr><td><strong>④ 投喂 + 验片</strong><br><span class="dim">练「模型执行」</span></td><td>六段式 + 逐镜细节 + 成片诊断</td><td>按 §4.1 六段式写一段 10s（<code>&lt;d&gt;[Chinese]…&lt;/d&gt;</code>、一句一个 <code>&lt;d&gt;</code>、45–70 字/10s、槽位 ≤9），过 R1–R16 → 生成 → 抽帧逐一看。<strong>诊断顺序：内容诊断先行（抽帧+听音列病症），元数据佐证后置；一旦冒出「喂错段 / 模型自己飘 / 不是我的稿」这类免责解释，先自问是不是刚好能让我少干活。</strong></td><td><code>skeleton_guard.py</code> 0 红 0 黄 → <code>gate_check.py --model h3</code> → <code>verify_render.py</code>（V1 ≥5 / V2 ≤1.0s / V3 ≤4.0s / V4 ≥5）→ 帧桥 <code>--check-bridge</code> SSIM &gt;0.6 → <strong>最后一个不懂 AI 的人看一遍</strong>。废片立刻按五行格式记入翻车实证库。</td></tr>
+</table>
+
+<div class="callout warn">
+  <div class="t">自检：判断力有没有真长</div>
+  <p>高档判据不是「手册背下来了」，是<strong>遇到没见过的新毛病，能靠机制当场推出答案</strong>。三条别犯：只改一段不回改规则 / 盯死一部剧 / 什么都往库里记。入库必须写成「<strong>当…→ 做…</strong>」，只有动作没有检索键＝白记。新证据补在旧条目下，不新开一条。</p>
+</div>
+
+<h2 id="sa"><span class="num">A</span>数值速查</h2>
+<table>
+<tr><th>类别</th><th>参数</th></tr>
+<tr><td>开场</td><td>奇观 3 秒 / 问题 30 秒；谁 前 5s、要什么 前 15s、发生什么 前 30s；关系 3 秒读懂；前 5 句内报具体数字或死线；setup→payoff 2s、trigger→payoff 2s</td></tr>
+<tr><td>节奏</td><td>每 15–30 秒筹码变一次；每 10s ≥1 看点 / ≥1 爽点；反转 ≥2、首反转 ≤45s；中点真输一次；钩子等级 EP1 ≥L4 / 中点 ≥L4 / 75% 最低点 ≥L5 / 其余 ≥L3，类型连续两集不重复、全季 ≥3 种</td></tr>
+<tr><td>台词</td><td>常规 12–18 字 / 快刀 3–6 字 / 金句 8–12 字 / 单句 ≤25 字；连续对白 &gt;95 字（15s 窗口）告警、&gt;6 行无 △ 告警；45–70 字/10s（H3）、&gt;75 拆段；语速估 5 字/秒、实测 6.1 字/秒、首句约 2.9s 才起念</td></tr>
+<tr><td>画面</td><td>特写 ≥50% / 中景 ≈30% / 全景 &lt;20%；事件只拍一次、<strong>反应拍三次</strong>；群戏 / 大场面 &lt;10%；每镜 ≥2 空间层、≥1 介质、2 磨损+1 杂物、三层光；单镜大幅动作 ≤3（≥4 黄）；每镜 ≥2 人有私有动作；△ 净字 ≤40</td></tr>
+<tr><td>竖屏</td><td>9:16 定版，1080×1920 / 1152×2048；宽高比 0.56；安全区上下各 ~12%；眼睛落中间 1/3 高度带；字幕底部 20% 以上不压嘴</td></tr>
+<tr><td>六段式</td><td>detailed_description 350–500 词 / ≤500；overall_soundscape 1–4 句；non_diegetic_music 1–3 句；官方 4–15 秒；图槽 ≤9、人物 4–5、基础 5 槽</td></tr>
+<tr><td>机检阈值</td><td>len_dd &lt;200 红 / &lt;350 黄；summary &gt; len_dd×1.5 红；开头 80 字符无张力黄；一段 ≥3 种运镜黄；同景别 ≥3 镜黄；景别种类 &lt;3 黄；五问卡 CV &lt;0.10 黄、零方差红</td></tr>
+<tr><td>帧桥 / 声音</td><td>SSIM &gt;0.6 放行 / 0.4–0.6 偏弱 / &lt;0.4 回炉（实测 0.880 ✅ / 0.283 ❌）；首秒微动；桥接镜 0.8–1.5s；段尾 75–100% 减速；对白 0dB &gt; 音效 −6dB &gt; BGM −14~−18dB；VO+OS ≤30%</td></tr>
+<tr><td>剪辑</td><td>日常 3–4s / 冲突升级 2–2.5s / 爽点爆发 1–1.5s / 钩子句 2–3s；钩子后留白 0.5–1s；反应镜停 0.5s；卡点放慢 0.8×；回顾上集 ≤5s、下集预告 ≤5s；单镜 &gt;5s 超过 3 处该拆</td></tr>
+</table>
+
+<h2 id="sb"><span class="num">B</span>命令清单</h2>
+<div class="cp-bar"><button class="cp-btn" type="button" onclick="cpCopy('prompt-3',this)"><span class="n">#3</span><span class="lab">一键复制本段提示词</span></button></div><pre id="prompt-3"><code># 1 · 动手前先路由（别凭记忆开技能）
+python "C:/Users/谭/.workbuddy/skills/short-drama-pipeline/scripts/route.py" 写剧本
+python "C:/Users/谭/.workbuddy/skills/short-drama-pipeline/scripts/route.py" --check
+
+# 2 · 剧本层
+python "C:/Users/谭/.workbuddy/skills/short-drama-factory/scripts/validate_episode.py" &lt;单集.md&gt;
+python "C:/Users/谭/.workbuddy/skills/short-drama-factory/scripts/validate_series.py" &lt;台账&gt; --episodes 80
+
+# 3 · 分镜脚本层（能不能拍）
+python "C:/Users/谭/.workbuddy/skills/ai-director-craft/scripts/分镜可拍机检.py" &lt;分镜剧本.md&gt;
+python "C:/Users/谭/.workbuddy/skills/ai-director-craft/scripts/五问卡检查.py" &lt;五问卡.md&gt;
+
+# 4 · 投喂稿层
+python "C:/Users/谭/.workbuddy/skills/h3-shot-detail/scripts/skeleton_guard.py" &lt;SEG.md&gt;
+python "C:/Users/谭/.workbuddy/skills/ai-director-craft/scripts/check_h3.py" &lt;SEG.md&gt;
+python "C:/Users/谭/.workbuddy/skills/sd-qc-engine/scripts/gate_check.py" --model h3 &lt;SEG.md&gt;
+
+# 5 · 一条命令跑机械环节（按文件类型自动分流）
+python 流水线.py &lt;本段文件&gt; [--prev &lt;上一段文件&gt;]
+# 红灯 &gt; 0 → RESULT_PIPELINE=BLOCK（退出码 1）
+
+# 6 · 成片 / 帧桥
+python "C:/Users/谭/.workbuddy/skills/comfyui-run/scripts/verify_render.py" &lt;成片.mp4&gt;
+python "C:/Users/谭/.workbuddy/skills/ai-director-craft/scripts/extract_lastframe.py" --check-bridge
+python "C:/Users/谭/.workbuddy/skills/sd-qc-engine/scripts/episode_qc.py" 成片.mp4 --segments 13 --seg-dur 10 --aspect 9:16 --seams
+
+# 7 · 改了检查器之后的标准动作
+python scripts/回归.py --fmt-only
+python scripts/回归.py
+python scripts/route.py --check</code></pre>
+<div class="callout warn"><div class="t">两条容易吃的亏</div><p><strong>结果标记一律认 ASCII</strong>（<code>RESULT_RED=</code> / <code>RESULT_YELLOW=</code> / <code>RESULT_PIPELINE=</code>）——中文正则在跨进程编码不一致时会整段失效，曾把红灯 23 判成「全绿」；三者都解析不到必须报<strong>未知</strong>，绝不默认通过。<br><strong>改了 workflow JSON 记得在 ComfyUI 浏览器手动 reload</strong>，否则跑的是旧配置。</p></div>
+
+<h2 id="sc"><span class="num">C</span>出处与权威锁</h2>
+<table>
+<tr><th>层</th><th>唯一权威</th><th>关键文件</th></tr>
+<tr><td>阶段路由 / 闸门 / 冲突裁决</td><td><code>short-drama-pipeline</code></td><td><code>SKILL.md</code>、<code>SCOPE.md</code>、<code>references/规则归属矩阵.md</code>（<strong>口径唯一裁定源</strong>）、<code>references/技能使用时机表.md</code>、<code>scripts/格式契约.py</code></td></tr>
+<tr><td>剧本 / 钩子 / 断章 / 反转</td><td><code>short-drama-factory</code> v4.9.1</td><td><code>SKILL.md</code>、<code>references/hongguo-beat-sheet.md</code>、<code>golden-3s-hook-library.md</code>、<code>cliffhanger-master-formulas.md</code>、<code>continuity-ledger.md</code>、<code>conflict-modes.md</code>、<code>scripts/validate_episode.py</code> / <code>validate_series.py</code></td></tr>
+<tr><td>想法 / 纪律 / 翻车库</td><td><code>ai-director-craft</code></td><td><code>references/生成前强制卡.md</code>、<code>翻车实证库.md</code>、<code>去AI味_人物灵魂.md</code>、<code>抓人五要素.md</code>、<code>拉片记录模板.md</code>、<code>H3台词与声音规范.md</code>、<code>长视频连贯性.md</code>、<code>scripts/分镜可拍机检.py</code></td></tr>
+<tr><td>镜头级细节</td><td><code>h3-shot-detail</code></td><td><code>SKILL.md</code>（R1–R16）、<code>references/镜头级生成规范.md</code>、<code>scripts/skeleton_guard.py</code></td></tr>
+<tr><td>H3 格式</td><td><code>minimax</code>（官方六段式，禁自创格式）</td><td><code>references/h3-ref2va-prompt-guide.md</code>、<code>h3-ref2va-official-en.txt</code>、<code>h3-base-prompt-guide.md</code>、<code>SKILL.md</code></td></tr>
+<tr><td>站位 / 质检 / 对标 / 执行</td><td><code>novel-staging</code> / <code>sd-qc-engine</code> / <code>ai-drama-benchmark</code> / <code>comfyui-run</code></td><td><code>novel-staging/references/staging-pass.md</code>、<code>sd-qc-engine/references/pacing-rules.md</code> + <code>sound-design-template.md</code> + <code>editing-transition-gate.md</code>、<code>ai-drama-benchmark/references/dualtrack-pacing.md</code> + <code>classification.md</code></td></tr>
+</table>
+<p class="dim">本手册为学习材料，不是规则权威。任何条目与技能库原文冲突时，以<strong>原文 + 修订史</strong>为准；同一件事只许一个硬拦权威。手册内容考据日期 2026-11-08。</p>
+
+<div class="foot">
+AI 剧本创作 × 脚本创作 · 实操手册　|　基于本机 12 个活跃技能库原文考据　|　暗色主题 · 自包含单文件 · UTF-8
+</div>
+</main>
+</div>
+
+<script>
+(function(){
+  function fallback(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); done(); }
+    catch(e){ alert('复制失败，请手动选中文本复制'); }
+    document.body.removeChild(ta);
+  }
+  window.cpCopy = function(id, btn){
+    var pre = document.getElementById(id);
+    if(!pre) return;
+    var text = (pre.innerText || pre.textContent || '').replace(/\u00a0/g, ' ');
+    var lab = btn.querySelector('.lab') || btn;
+    var done = function(){
+      var old = lab.textContent;
+      btn.classList.add('ok'); lab.textContent = '已复制';
+      setTimeout(function(){ btn.classList.remove('ok'); lab.textContent = old; }, 1600);
+    };
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(text, done); });
+    } else {
+      fallback(text, done);
+    }
+  };
+})();
+</script>
+</body>
+</html>

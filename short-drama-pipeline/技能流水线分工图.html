@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技能流水线分工图 · 12 技能 / 16 阶段</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#151b23; --panel2:#1b232d; --line:#26303c;
+    --tx:#e6edf3; --tx2:#9aa7b4; --tx3:#6b7885;
+    --gold:#d9a441; --gold-d:#8a6620;
+    --cyan:#4fc3d9; --green:#4ec9a0; --red:#e5645c; --purple:#a78bfa; --orange:#e8934a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1360px;margin:0 auto;padding:44px 26px 80px}
+
+  /* header */
+  header{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:34px}
+  .kicker{font-size:12px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+  h1{margin:0 0 12px;font-size:32px;font-weight:700;letter-spacing:-.02em}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--tx2);font-size:14.5px;max-width:900px}
+  .meta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+  .pill{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel);color:var(--tx2)}
+  .pill b{color:var(--tx);font-weight:600}
+  .pill.ok{border-color:#1f4d3d;background:#0f241d;color:var(--green)}
+  .pill.fix{border-color:#4d3a1f;background:#241c0f;color:var(--gold)}
+
+  h2{font-size:20px;margin:46px 0 8px;padding-left:12px;border-left:3px solid var(--gold);letter-spacing:-.01em}
+  h2 .n{color:var(--tx3);font-weight:400;font-size:14px;margin-left:8px}
+  .lead{color:var(--tx2);font-size:14px;margin:0 0 20px;padding-left:15px}
+
+  /* audit list */
+  .audit{display:grid;gap:10px}
+  .row{display:grid;grid-template-columns:26px 1fr 1fr;gap:14px;align-items:start;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .row .idx{color:var(--red);font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;padding-top:2px}
+  .row .was{color:var(--tx2);font-size:13.5px}
+  .row .now{color:var(--tx);font-size:13.5px}
+  .row .now::before{content:"→ ";color:var(--green);font-weight:700}
+  .tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:4px;margin-right:6px;
+    vertical-align:1px;font-weight:600;letter-spacing:.03em}
+  .tag.fake{background:#3d1715;color:#ff8f88}
+  .tag.dead{background:#3d2715;color:#ffb87a}
+  .tag.gap{background:#1e2a44;color:#8fb8ff}
+  .tag.stale{background:#2b2338;color:#c4a8ff}
+
+  /* pipeline */
+  .flow{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;overflow-x:auto}
+  .band{display:flex;gap:0;margin-bottom:14px;min-width:1080px}
+  .band:last-child{margin-bottom:0}
+  .band-label{flex:0 0 84px;font-size:11.5px;color:var(--tx3);letter-spacing:.1em;
+    display:flex;align-items:center;justify-content:flex-end;padding-right:14px;text-align:right}
+  .track{display:flex;gap:6px;flex:1;flex-wrap:nowrap}
+  .node{flex:1;min-width:0;border-radius:8px;padding:9px 10px;border:1px solid var(--line);
+    background:var(--panel2);position:relative}
+  .node .sid{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--gold);
+    font-variant-numeric:tabular-nums}
+  .node .nm{font-size:13px;font-weight:600;margin:2px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node .sk{font-size:10.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node.gate{background:#221a10;border-color:#4a3a1c}
+  .node.gate .sid{color:var(--orange)}
+  .node.new{border-color:var(--gold);background:linear-gradient(180deg,#241d0e,#1b1a14);
+    box-shadow:0 0 0 1px rgba(217,164,65,.25),0 4px 18px -8px rgba(217,164,65,.5)}
+  .node.new .nm{color:var(--gold)}
+  .node.exec{background:#101d1a;border-color:#1f3d35}
+  .node.exec .sid{color:var(--green)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:11.5px;color:var(--tx3)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+
+  /* table */
+  .tbl{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .tbl th{background:#1a222c;color:var(--tx2);font-weight:600;font-size:11.5px;letter-spacing:.08em;
+    text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .tbl td{padding:11px 12px;border-bottom:1px solid #1c242e;vertical-align:top;color:var(--tx2)}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tr:hover td{background:#19212b}
+  .tbl .sk{color:var(--tx);font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.2px;white-space:nowrap}
+  .tbl .own{color:#cfe3d8}
+  .tbl .no{color:#c9a0a0}
+  .tbl .st{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tbl tr.hl td{background:#1d1a10}
+  .tbl tr.hl:hover td{background:#25200f}
+
+  /* chain cards */
+  .chains{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 16px}
+  .card .q{font-size:13.5px;font-weight:600;color:var(--tx);margin-bottom:7px}
+  .card .a{font-size:12.5px;color:var(--tx2);font-family:ui-monospace,Menlo,Consolas,monospace;
+    line-height:1.75;word-break:break-word}
+  .card .a em{font-style:normal;color:var(--gold)}
+
+  /* verify */
+  .verify{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .box .k{font-size:11px;letter-spacing:.1em;color:var(--tx3);margin-bottom:7px}
+  .box .v{font-size:22px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+  .box .v.warn{color:var(--red)}
+  .box .d{font-size:12px;color:var(--tx2);margin-top:6px;line-height:1.6}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
+    background:#1d2530;padding:1.5px 5px;border-radius:4px;color:#b8c9d9}
+
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--tx3);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  @media(max-width:900px){
+    .row{grid-template-columns:22px 1fr}
+    .row .now{grid-column:1/-1;padding-left:36px}
+    h1{font-size:25px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Skill Pipeline · 2026-11-08</div>
+  <h1>技能流水线分工图：<span>12 个技能，16 个阶段</span></h1>
+<div style="margin:12px 0;padding:10px 14px;border-left:3px solid #7a5c2e;background:#1a1a1a;color:#d8c9a8;font-size:13px;line-height:1.7">本图为 <b>2026-11-08 快照</b>（当时 16 阶段）。现行为 <b>18 阶段</b>；投喂链已改指 <code>check_h3.py</code>（<code>h3_body_check.py</code> 已于 2026-11-10 归档）。最新接线见 <code>SKILL.md</code> 与 2026-11-16 状态看板。</div>
+  <p class="sub">这一轮把全部技能逐个读完，做的是三件事：把没进流水线的装进去、把指向已删技能的断链修掉、把「装上了但不拦」的门禁补硬。下面每个数字都是跑出来的，不是估的。</p>
+  <div class="meta">
+    <span class="pill ok">注册 12 · 磁盘 12 · 全量对齐</span>
+    <span class="pill ok">self-test PASS · 16 阶段映射</span>
+    <span class="pill fix">新增 stage 1.8 角色资产轨</span>
+    <span class="pill fix">补 2 条机检判据 · 抓出 8 条真红</span>
+  </div>
+</header>
+
+<h2>一、审计发现的六个问题<span class="n">前两个是"假绿"</span></h2>
+<p class="lead">"全量对齐"这四个字骗了我一次：注册表说 11 个、磁盘也报 11 个，但磁盘上其实有 12 个目录。</p>
+
+<div class="audit">
+  <div class="row">
+    <div class="idx">01</div>
+    <div class="was"><span class="tag fake">假绿</span><b>角色技能是孤儿。</b><code>role-prompt-craft</code> 装在磁盘上，但既不在 <code>registry.json</code>，也不在 <code>route.py</code> 的扫描白名单里。所以 <code>--check</code> 永远发现不了它，报"磁盘 11 · 全量对齐"。</div>
+    <div class="now">白名单加该目录 + 注册表新增 <code>asset</code> 组与条目。现在 12 / 12，检查真能发现孤儿。</div>
+  </div>
+  <div class="row">
+    <div class="idx">02</div>
+    <div class="was"><span class="tag dead">断链</span><b>"资产""出图"两条链是空壳。</b>内容写着"需要时重开 <code>sd-asset-engine</code> + <code>xiaoluo-ai-drama</code>"——这两个技能 2026-11-01 就归档了。照做必然找不到。</div>
+    <div class="now">改成角色走「角色卡」9 步链、场景道具走资产出图词、本地出图归 <code>comfyui-run</code>。</div>
+  </div>
+  <div class="row">
+    <div class="idx">03</div>
+    <div class="was"><span class="tag gap">缺环</span><b>角色资产根本没有阶段。</b>stage 3.5 只校"槽位齐不齐、图在不在"，不校"角色词本身对不对"。角色卡是做完没人接、做错没门禁的悬空手艺。</div>
+    <div class="now">新增 <code>stage 1.8</code>：有目录、有产物、有硬门（<code>check_role_card.py</code>）。</div>
+  </div>
+  <div class="row">
+    <div class="idx">04</div>
+    <div class="was"><span class="tag stale">过期</span><b>自称"唯一分工权威"的那张表整篇过期。</b>还以 <code>short-drama-director</code> + 12 个 <code>sd-*</code> 为主体，给的 <code>check_asset_blocks.py</code> / <code>check_package.py</code> 全部 file-not-found。</div>
+    <div class="now">按 12 个活跃技能整篇重写：一技能一行，写清"管什么 / 不管什么 / 在哪个阶段"。</div>
+  </div>
+  <div class="row">
+    <div class="idx">05</div>
+    <div class="was"><span class="tag stale">漂移</span><b>投喂链还指 <code>h3_body_check.py</code>。</b>注册表自己都标了"已废弃为别名"，路由表却还在教人用它。</div>
+    <div class="now">统一到 <code>check_h3.py</code>（六段式唯一入口）。</div>
+  </div>
+  <div class="row">
+    <div class="idx">06</div>
+    <div class="was"><span class="tag stale">漂移</span><b>质检技能的链路图还画着 <code>sd-script-engine → sd-asset-engine → sd-storyboard-engine</code>。</b>三件都已归档，照着找必然迷路。</div>
+    <div class="now">按真实 16 阶段重画，并标注"旧图作废"。</div>
+  </div>
+</div>
+
+<h2>二、16 阶段流向<span class="n">谁在哪个位置说话</span></h2>
+<p class="lead">金色边框是这轮新增的角色资产轨；深橙是人工闸门（机器不能代拍）；绿色是出片执行段。</p>
+
+<div class="flow">
+  <div class="band">
+    <div class="band-label">创作轨</div>
+    <div class="track">
+      <div class="node"><div class="sid">0</div><div class="nm">需求解析</div><div class="sk">pipeline</div></div>
+      <div class="node"><div class="sid">1</div><div class="nm">剧本</div><div class="sk">factory</div></div>
+      <div class="node"><div class="sid">1.5</div><div class="nm">开场站位</div><div class="sk">novel-staging</div></div>
+      <div class="node gate"><div class="sid">1'</div><div class="nm">闸门1 强制卡</div><div class="sk">director-craft</div></div>
+      <div class="node" style="opacity:.35;border-style:dashed"><div class="sid">0.5</div><div class="nm">扒剧(旁挂)</div><div class="sk">teardown</div></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="band-label">资产轨</div>
+    <div class="track">
+      <div class="node new"><div class="sid">1.8 ★ 新增</div><div class="nm">角色资产</div><div class="sk">role-prompt-craft</div></div>
+      <div class="node"><div class="sid">3.5</div><div class="nm">Ref2VA 图槽</div><div class="sk">minimax</div></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="band-label">镜头轨</div>
+    <div class="track">
+      <div class="node"><div class="sid">2</div><div class="nm">镜头级细节</div><div class="sk">h3-shot-detail + 防崩</div></div>
+      <div class="node gate"><div class="sid">2'</div><div class="nm">闸门2 六道门</div><div class="sk">sd-qc-engine</div></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="band-label">投喂轨</div>
+    <div class="track">
+      <div class="node"><div class="sid">3</div><div class="nm">H3 六段式</div><div class="sk">minimax</div></div>
+      <div class="node gate"><div class="sid">3'</div><div class="nm">闸门3 十件套</div><div class="sk">director-craft</div></div>
+      <div class="node"><div class="sid">3.6</div><div class="nm">段缝一致性</div><div class="sk">director-craft</div></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="band-label">执行轨</div>
+    <div class="track">
+      <div class="node exec"><div class="sid">4</div><div class="nm">生成执行</div><div class="sk">comfyui-run</div></div>
+      <div class="node exec"><div class="sid">4'</div><div class="nm">渲后验片</div><div class="sk">comfyui-run</div></div>
+      <div class="node exec"><div class="sid">4.5</div><div class="nm">配音 TTS</div><div class="sk">minimax</div></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="band-label">收尾轨</div>
+    <div class="track">
+      <div class="node"><div class="sid">5</div><div class="nm">成片质检+后期</div><div class="sk">sd-qc-engine</div></div>
+      <div class="node gate"><div class="sid">6</div><div class="nm">发布核查</div><div class="sk">pipeline</div></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#221a10;border:1px solid #4a3a1c"></i>人工闸门（只有人能拍）</span>
+    <span><i style="background:#101d1a;border:1px solid #1f3d35"></i>本地出片执行</span>
+    <span><i style="background:#241d0e;border:1px solid #d9a441"></i>本轮新增</span>
+    <span><i style="background:#151b23;border:1px dashed #26303c"></i>旁挂轨（不进主线）</span>
+  </div>
+</div>
+
+<h2>三、12 个技能各管什么<span class="n">一层一权威，不许交叉</span></h2>
+<p class="lead">只列"它说了算的事"和"它不许碰的事"。同一件事出现两个权威，就是下次返工的种子。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>技能</th><th>层 / 阶段</th><th>唯一权威范围（它说了算）</th><th>禁止越界</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="sk">short-drama-pipeline</td><td class="st">总控 · 0 / 6</td><td class="own">阶段顺序、闸门、格式契约、回归集、冲突裁决</td><td class="no">不写剧本、不做分镜、不出图词</td></tr>
+    <tr><td class="sk">ai-drama-benchmark</td><td class="st">标杆 · 0</td><td class="own">题材参数、双轨节奏、视觉统一、导演词库、标杆复盘</td><td class="no">不产剧本、不做逐字稿</td></tr>
+    <tr><td class="sk">short-drama-teardown</td><td class="st">扒剧 · 0.5</td><td class="own">成片逆向唯一权威：逐字稿 / 还原剧本 / 骨架卡 + 抖音下载器</td><td class="no">不写新剧（仿写走 factory 剥壳）</td></tr>
+    <tr><td class="sk">ai-director-craft</td><td class="st">纪律 · 1 / 1' / 3'</td><td class="own">五问卡、生成前强制卡、诊断纪律、翻车实证库、场景道具出图词</td><td class="no">不产正文、不出角色提示词</td></tr>
+    <tr><td class="sk">short-drama-factory</td><td class="st">剧本 · 1</td><td class="own">立项 / 大纲 / 分集 / 单集 / 钩子 / 断章 / 台词（E1~E26 + S1~S8）</td><td class="no">不碰分镜、资产、视频</td></tr>
+    <tr><td class="sk">novel-staging</td><td class="st">站位 · 1.5</td><td class="own">开场站位 <code>staging.json</code> + 程序生成走位句 + 8 道门</td><td class="no">不切分镜、不出图词</td></tr>
+    <tr class="hl"><td class="sk">role-prompt-craft</td><td class="st">角色资产 · 1.8</td><td class="own">角色提示词唯一入口：三词族 / 内核三问 / 十一维 / 四格卡版式 / 禁词表 / 独占锚</td><td class="no">不写剧本、不切镜头、不选模型、不做场景道具词</td></tr>
+    <tr><td class="sk">h3-shot-detail</td><td class="st">镜头 · 2</td><td class="own">镜头级细节 R1~R16、景别机位运镜、骨架机检</td><td class="no">不定 H3 格式、不出图词</td></tr>
+    <tr><td class="sk">forest-laoli-h3</td><td class="st">H3 补充 · 2</td><td class="own">防崩专项：穿门融化 / 同框分身 / 物理死锁 / 门窗状态锁（H29–H33）</td><td class="no">不夺格式权威、不夺镜头权威</td></tr>
+    <tr><td class="sk">minimax</td><td class="st">格式 · 3 / 3.5 / 4.5</td><td class="own">H3 六段式格式唯一权威、媒体生成脚本、Ref2VA 图槽契约</td><td class="no">不判叙事好坏、不管显存</td></tr>
+    <tr><td class="sk">comfyui-run</td><td class="st">执行 · 4 / 4'</td><td class="own">模型选型、VRAM triage、workflow 重载、渲后验片、部署体检</td><td class="no">不写稿、不定格式、不许用删内容解决显存</td></tr>
+    <tr><td class="sk">sd-qc-engine</td><td class="st">质检 · 2' / 5</td><td class="own">一致性台账、剪辑转场、声音设计、BGM、素材三态装配 + 缺口镜回流</td><td class="no">不修剧本、不改台词、不做角色设计</td></tr>
+  </tbody>
+</table>
+
+<h2>四、说什么话，走哪条链<span class="n">对应 route.py 的任务名</span></h2>
+<p class="lead">不用记技能名，记自己要干什么就行。</p>
+
+<div class="chains">
+  <div class="card">
+    <div class="q">要做角色卡 / 人物提示词 / 定妆图</div>
+    <div class="a"><em>route.py 角色卡</em><br>定词族 → 内核三问 → 十一维 → 版式 → 禁词表 → 复制按钮 → 机检 → 归整 → 图槽登记</div>
+  </div>
+  <div class="card">
+    <div class="q">角色都差不多 / 不够精致 / 某元素去不掉</div>
+    <div class="a"><em>role-prompt-craft</em><br>结构层 ≥6 维差异化 → 禁词表（否决元素连否定都不写）→ <code>check_role_card.py</code></div>
+  </div>
+  <div class="card">
+    <div class="q">写剧本 / 大纲 / 改编</div>
+    <div class="a"><em>route.py 写剧本</em><br>总控定锁 → 强制卡 → factory → E1~E26</div>
+  </div>
+  <div class="card">
+    <div class="q">群戏谁坐哪 / 排座位</div>
+    <div class="a"><em>route.py 站位</em><br>认图 → seed → 排站位 → 8 道门 → 走位句 → HTML 报告</div>
+  </div>
+  <div class="card">
+    <div class="q">写分镜 / 转成 H3 投喂稿</div>
+    <div class="a"><em>route.py 分镜</em> → <em>投喂</em><br>强制卡 → R1~R16 → 六段式 → check_h3 + 六道门</div>
+  </div>
+  <div class="card">
+    <div class="q">这片子哪里不对</div>
+    <div class="a"><em>route.py 验片</em> / <em>质检</em><br>抽帧听音先行 → 台账 → 废片入库（元数据只作佐证）</div>
+  </div>
+  <div class="card">
+    <div class="q">要场景图 / 道具图</div>
+    <div class="a"><em>route.py 出图</em><br>场景道具走资产出图词（11 份）→ comfyui-run 本地出图</div>
+  </div>
+  <div class="card">
+    <div class="q">一条片从零到发</div>
+    <div class="a"><em>route.py 全流程</em><br>13 步，从定锁到发布核查</div>
+  </div>
+</div>
+
+<h2>五、这一轮跑出来的数<span class="n">不是"应该没问题"，是跑过</span></h2>
+
+<div class="verify">
+  <div class="box">
+    <div class="k">注册表对齐</div>
+    <div class="v">12 / 12</div>
+    <div class="d">修前报"磁盘 11 · 全量对齐"（假绿）<br>修后真扫到 12，无孤儿无缺件</div>
+  </div>
+  <div class="box">
+    <div class="k">阶段表</div>
+    <div class="v">16</div>
+    <div class="d">self-test PASS，0 项失败<br>此前文案写死"15"，加阶段也报 15——已改动态计数</div>
+  </div>
+  <div class="box">
+    <div class="k">角色卡机检（真稿）</div>
+    <div class="v warn">8 条红</div>
+    <div class="d">8 个角色里 5 个中招：正面格一边写 <code>WITH HEAD</code>、一边写 <code>no head</code>／<code>no crown</code>。模型只能挑一句执行。</div>
+  </div>
+  <div class="box">
+    <div class="k">格式契约回归</div>
+    <div class="v">全 ok</div>
+    <div class="d">h3_seg / h3_rollup / json_staging 等判定未漂移</div>
+  </div>
+</div>
+
+<h2>六、新增的两条判据<span class="n">门禁装上但不拦，等于没装</span></h2>
+<p class="lead">原来的四格版式机检只查"有没有写恰好四格""正面格是裁切还是带头"，查不出"既带头又无头"这种自相矛盾。</p>
+
+<div class="audit">
+  <div class="row" style="grid-template-columns:26px 1fr">
+    <div class="idx" style="color:var(--gold)">L7</div>
+    <div class="was"><b>自相矛盾。</b>同一格既写 <code>WITH HEAD</code> 又写 <code>no head</code> / <code>no hair</code> / <code>no face</code> → 模型不知道听哪句，必挑一句执行。这正是"版式改了、尺寸改了、正面还是有头/有时没头"的根因之一。</div>
+  </div>
+  <div class="row" style="grid-template-columns:26px 1fr">
+    <div class="idx" style="color:var(--gold)">L8</div>
+    <div class="was"><b>禁词否定。</b><code>no crown</code> / <code>no diadem</code> / <code>no headdress</code>——被否决的元素<b>连否定形式都不能出现在正文</b>。写"不要冠"会把冠拉进画面，这条已经实测五次。</div>
+  </div>
+</div>
+
+<h2>七、快照后新增量具 · 路标<span class="n">本图为 11-08 分工快照，不逐项同步机检清单</span></h2>
+<p class="lead">下面这条是快照之后新增的 ondemand 量具。它<b>不是新技能、不是新阶段</b>，所以上方分工表不动；完整登记与唯一入口在 footer 所指的人读权威文件里。</p>
+<div style="background:var(--panel2);border:1px solid var(--gold-d);border-radius:8px;padding:16px 20px;margin:6px 0 24px">
+  <div style="color:var(--gold);font-weight:600;margin-bottom:6px">ai-director-craft · 丰富度槽位机检.py <span style="color:var(--tx3);font-weight:400">（ondemand · 黄灯提示级）</span></div>
+  <div style="color:var(--tx2);font-size:13px;line-height:1.8">
+    D1 环境事件 ×具体源 ／ D2 光配方方向 ×形态 ／ D3 第二时间线「不同起同停」句式；<b>恒 0 红、不拦停、不建闸</b>（承 §210 R-P4 全人判）。<br>
+    配套施工卡：<code>references/生成丰富度施工卡_画面丰富度层.md</code>（画面丰富度层，第157轮实证＋第158轮收编）。<br>
+    <b style="color:var(--cyan)">唯一入口／完整登记：</b><code>references/技能全景与流水线路由表.md §8.1</code>（Step 2c' 自动触发，或单跑脚本）。
+  </div>
+</div>
+
+<footer>
+  <div>权威文件：<code>references/技能全景与流水线路由表.md</code>（人读）· <code>registry.json</code>（机读）· <code>drama_runner.STAGES</code>（顺序）</div>
+  <div>2026-11-08 全审计 · 第七节路标为 2026-11-20 第158轮增补（仅导航，不改分工快照）</div>
+</footer>
+
+</div>
+</body>
+</html>

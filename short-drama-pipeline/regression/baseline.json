@@ -1,0 +1,262 @@
+{
+ "generated": "2026-11-08-双轨+写法层",
+ "samples": {
+  "factory_demo": {
+   "fmt": "script_factory",
+   "checkers": {
+    "validate_episode.py": [
+     0,
+     0
+    ],
+    "script_check.py": [
+     0,
+     22
+    ],
+    "脚本行级机检.py": [
+     0,
+     0
+    ]
+   },
+   "sha": "1f5d69457cb476e6ef6c7df483f04f47dac23cfee7ce57d956430a178b0b04f2",
+   "track": "anchor",
+   "path": "C:/Users/谭/.workbuddy/skills\\short-drama-factory\\examples\\ep01-longwang-demo.md"
+  },
+  "factory_long_demo": {
+   "fmt": "script_factory",
+   "checkers": {
+    "validate_episode.py": [
+     0,
+     0
+    ],
+    "script_check.py": [
+     0,
+     36
+    ],
+    "脚本行级机检.py": [
+     0,
+     3
+    ]
+   },
+   "sha": "ee7a426771dad2889d5642094aabc9f54aec9aaa70b57c4393c7c4ee57f1f5a8",
+   "track": "anchor",
+   "path": "C:/Users/谭/.workbuddy/skills\\short-drama-factory\\examples\\long-format-3min-demo.md"
+  },
+  "mwg_shotlist": {
+   "fmt": "script_shotlist",
+   "checkers": {
+    "validate_episode.py": "SKIP",
+    "script_check.py": [
+     0,
+     47
+    ],
+    "分镜可拍机检.py": [
+     0,
+     1
+    ]
+   },
+   "sha": "0b83f79d288cebdb53596a206f0210e90ba85716bd2ba013531966168b553d42",
+   "track": "anchor",
+   "path": "C:/Users/谭/.workbuddy/skills/short-drama-pipeline/regression\\fixtures\\live\\mwg_shotlist.md"
+  },
+  "mwg_shotlist@live": {
+   "fmt": "script_shotlist",
+   "checkers": {
+    "validate_episode.py": "SKIP",
+    "script_check.py": [
+     0,
+     47
+    ],
+    "分镜可拍机检.py": [
+     0,
+     1
+    ]
+   },
+   "sha": "0b83f79d288cebdb53596a206f0210e90ba85716bd2ba013531966168b553d42",
+   "track": "live",
+   "path": "C:/Users/谭/WorkBuddy/2026-11-06-02-05-32/墨未干\\02_EP01_分镜剧本.md"
+  },
+  "mwg_seg01": {
+   "fmt": "h3_seg",
+   "checkers": {
+    "check_h3.py": [
+     0,
+     1
+    ],
+    "skeleton_guard.py": [
+     0,
+     15
+    ],
+    "镜头机检.py": [
+     1,
+     3
+    ],
+    "gate_check.py": [
+     0,
+     0
+    ],
+    "喂稿可拍性预检.py": [
+     0,
+     0
+    ]
+   },
+   "sha": "dc4eb7be0934e59df7c78acb7fa34e312a42e4aa2d74d04e5a7a23f7160fc689",
+   "track": "anchor",
+   "path": "C:/Users/谭/.workbuddy/skills/short-drama-pipeline/regression\\fixtures\\live\\mwg_seg01.md"
+  },
+  "mwg_seg01@live": {
+   "fmt": "h3_seg",
+   "checkers": {
+    "check_h3.py": [
+     0,
+     1
+    ],
+    "skeleton_guard.py": [
+     0,
+     15
+    ],
+    "镜头机检.py": [
+     1,
+     3
+    ],
+    "gate_check.py": [
+     0,
+     0
+    ],
+    "喂稿可拍性预检.py": [
+     0,
+     0
+    ]
+   },
+   "sha": "dc4eb7be0934e59df7c78acb7fa34e312a42e4aa2d74d04e5a7a23f7160fc689",
+   "track": "live",
+   "path": "C:/Users/谭/WorkBuddy/2026-11-06-02-05-32/墨未干\\_内部_\\SEG\\SEG01.md"
+  },
+  "mwg_seg05": {
+   "fmt": "h3_seg",
+   "checkers": {
+    "skeleton_guard.py": [
+     0,
+     14
+    ]
+   },
+   "sha": "d0a96eaf3ab24f79591c77357011a11594a44980ffa37af731dd71ee4572645f",
+   "track": "anchor",
+   "path": "C:/Users/谭/.workbuddy/skills/short-drama-pipeline/regression\\fixtures\\live\\mwg_seg05.md"
+  },
+  "mwg_seg05@live": {
+   "fmt": "h3_seg",
+   "checkers": {
+    "skeleton_guard.py": [
+     0,
+     14
+    ]
+   },
+   "sha": "d0a96eaf3ab24f79591c77357011a11594a44980ffa37af731dd71ee4572645f",
+   "track": "live",
+   "path": "C:/Users/谭/WorkBuddy/2026-11-06-02-05-32/墨未干\\_内部_\\SEG\\SEG05.md"
+  },
+  "mwg_seg08": {
+   "fmt": "h3_seg",
+   "checkers": {
+    "镜头机检.py": [
+     3,
+     2
+    ]
+   },
+   "sha": "b7144b7cda6e12c113a003f01bcaa9668ad6904390c25e212b1dddf712e9ff40",
+   "track": "anchor",
+   "path": "C:/Users/谭/.workbuddy/skills/short-drama-pipeline/regression\\fixtures\\live\\mwg_seg08.md"
+  },
+  "mwg_seg08@live": {
+   "fmt": "h3_seg",
+   "checkers": {
+    "镜头机检.py": [
+     3,
+     2
+    ]
+   },
+   "sha": "b7144b7cda6e12c113a003f01bcaa9668ad6904390c25e212b1dddf712e9ff40",
+   "track": "live",
+   "path": "C:/Users/谭/WorkBuddy/2026-11-06-02-05-32/墨未干\\_内部_\\SEG\\SEG08.md"
+  },
+  "mwg_rollup": {
+   "fmt": "h3_rollup",
+   "checkers": {
+    "check_h3.py": "SKIP",
+    "叙事审查.py": [
+     0,
+     0
+    ],
+    "gate_check.py": [
+     0,
+     0
+    ]
+   },
+   "sha": "c05e8bef0c393dde9964307e656efa48dbab85603eca3c1cdac24655330b6595",
+   "track": "anchor",
+   "path": "C:/Users/谭/.workbuddy/skills/short-drama-pipeline/regression\\fixtures\\live\\mwg_rollup.md"
+  },
+  "mwg_rollup@live": {
+   "fmt": "h3_rollup",
+   "checkers": {
+    "check_h3.py": "SKIP",
+    "叙事审查.py": [
+     0,
+     0
+    ],
+    "gate_check.py": [
+     0,
+     0
+    ]
+   },
+   "sha": "c05e8bef0c393dde9964307e656efa48dbab85603eca3c1cdac24655330b6595",
+   "track": "live",
+   "path": "C:/Users/谭/WorkBuddy/2026-11-06-02-05-32/墨未干\\03_EP01_H3六段式投喂稿.md"
+  },
+  "shenjia_h3_zh": {
+   "fmt": "unknown",
+   "checkers": {
+    "镜头机检.py": [
+     3,
+     3
+    ]
+   },
+   "sha": "bcc1199474047c997f716ec244666b5948f05eca0bc2c43b8e36d035175184e5",
+   "track": "anchor",
+   "path": "C:/Users/谭/WorkBuddy/2026-09-10-20-59-26/沈家别墅_15秒_H3分镜提示词.md"
+  },
+  "fixture_staging_script": {
+   "fmt": "json_staging",
+   "checkers": {
+    "一键体检.py": "SKIP"
+   },
+   "sha": "48c6eee33c2103bebc0a89c1f0dfd47dd5a370637f72d6434cbb2436332936d9",
+   "track": "anchor",
+   "path": "C:/Users/谭/.workbuddy/skills/short-drama-pipeline/regression\\fixtures\\script.json"
+  },
+  "fixture_storyboard_json": {
+   "fmt": "json_storyboard",
+   "checkers": {
+    "一键体检.py": [
+     0,
+     0
+    ]
+   },
+   "sha": "e4b819065984c0656273292d75a5ff295826caa7e509936c1c044c944f1abe22",
+   "track": "anchor",
+   "path": "C:/Users/谭/.workbuddy/skills/short-drama-pipeline/regression\\fixtures\\storyboard_seg01.json"
+  },
+  "fixture_units": {
+   "fmt": "h3_units",
+   "checkers": {
+    "gate_check.py": [
+     0,
+     0
+    ]
+   },
+   "sha": "e05507dcc92243e647cf2ebe5346ffa3ceb2b65b9bf65414eadbb85496ff07a9",
+   "track": "anchor",
+   "path": "C:/Users/谭/.workbuddy/skills/short-drama-pipeline/regression\\fixtures\\h3_units.md"
+  }
+ }
+}

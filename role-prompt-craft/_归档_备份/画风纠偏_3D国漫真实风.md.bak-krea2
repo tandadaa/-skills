@@ -1,0 +1,72 @@
+# 画风纠偏 · 3D 国漫真实风 ≠ 仿真人
+
+> 2026-11-08 23:42 用户实跑反馈：「这个男主不是我要的画风啊，我要的是 3D 国漫真实风」。
+> 附截图：深蓝银甲高束发四视图，面部为真人骨相＋真实皮肤质感、发丝为真实碎发、柔和大平光影棚人像、真实织物垂坠 —— **典型的「真人 cos 摄影」**。
+> 本文件是 C 族画风层的 **v4 修正串**，与 v3 词集的角色描述段正交：只换画风串，角色段一字不动。
+
+---
+
+## 一、为什么 v3 那串会出仿真人（文件证据，不是猜）
+
+v3 画风锁死段自己就写了「旧版就是仿真人配方」，但**改版后仍残留四处摄影向锚**，且最关键的「这是什么」没写进正向：
+
+| # | 证据位置 | 问题 | 后果 |
+|---|---|---|---|
+| 1 | `v3.md` L46 / L180、`v3.html` 男主 prompt 首句 | 正向开头是 `3D CG character concept art` —— **concept art 是「设定图」不是「渲染帧」**；后面紧跟 `realistic human proportions` + `believable facial anatomy` + `PBR realistic rendering`，三个 high-weight 写实词把品类锚淹没 | 模型默认按 photoreal 人脸生成 |
+| 2 | `v3.html` 说明段 + **两处可投喂的完整示例串** | 说明段明令删掉 `shallow depth of field`，**示例串里还留着 2 处**（`cinematic soft studio lighting with subtle rim light, shallow depth of field`）。用户逐段复制投喂 → 直接把摄影感带回去 | 文档自相矛盾，投喂即翻车 |
+| 3 | `v3.md` L134 / L188 `Independent negative:` | `no real-photo / no live-action footage / no visible skin pores / no photographic bokeh` **全在独立负向段**。本地 Krea2 2ST 链 `KSampler.negative = ConditioningZeroOut(正向)`，独立负向节点悬空无引用（见 `链路实证_Krea2.md`） | 排除项白写 |
+| 4 | 笔记 §「双端同构」 | 若同时垫了真人参考图／图生图，参考图会把真人感继续传过来，正向词压不住 | 只改词不垫图对齐＝无效 |
+
+**判定**：不是「写实过头」，是**品类声明缺位 + 摄影词未清 + 排除项放错位置**。
+「3D 国漫真实风」＝ 写实骨相 ＋ 写实材质 ＋ **CG 渲染帧特征**；CG 特征不是靠形容词，是靠可判定的可见结果（发片块面高光、均匀 SSS 无毛孔、程序化眼神光、全画面合焦、强轮廓光）。
+
+⚠️ 别矫枉过正：v3 说明段自己记过一次教训 —— 去掉真人感时曾推到「美式卡通」（无毛孔＋块面头发＋简化眉睫）。**要删的是摄影工艺，不是写实骨相**。
+
+---
+
+## 二、v4 画风串（通用 · C 族 8 人全适用 · 直接粘在每段 prompt 最前面）
+
+### EN（主投喂）
+
+```
+A single rendered still frame from a high-end Chinese 3D donghua series, a fully modeled 3D CG game-cinematic character, a CG render frame and not a photograph. Stylized CG facial topology built on realistic bone structure, clean matte CG skin with even soft subsurface scattering, zero visible pores, no freckles, no photographic skin texture; slightly enlarged stylized CG eyes with a layered iris gradient and crisp specular catchlights, sharp sculpted eyelid creases; sculpted hair clumps with clean ribbon-like specular bands and distinct carved strands, not photoreal loose fibers; PBR materials with sharp anisotropic metal block highlights and clean normal-map fabric weave; three-point CG lighting with a distinct cool rim light separating the figure from the background and controlled ambient occlusion; uniform edge sharpness across the entire frame, everything in focus, no photographic depth of field, no camera bokeh, no lens flare, no film grain, no photographic color science, no real-person photography, no live-action cosplay shot, no cel-shading, no toon shading, no flat 2D illustration, no plastic toy look; Unreal Engine 5 real-time character render, 8K, edge-sharp, rich but controlled color grading.
+```
+
+### CN（同构版 · 中英两版必须同时改）
+
+```
+一张国产 3D 国漫番剧／游戏过场的高精度 CG 渲染帧，完全是三维建模出来的角色，是 CG 渲染帧不是实拍照片。写实骨相基础上做风格化 CG 面部拓扑，干净的 CG 皮肤带均匀柔和次表面散射、无可见毛孔、无雀斑、无摄影级皮肤纹理；眼睛略放大、虹膜分层渐变、锐利眼神光、眼睑折线清晰；头发是成簇雕刻的三维发片、带干净带状块面高光，不是真人那种根根碎发；PBR 材质、金属锐利各向异性块面高光、布料有干净法线织纹；三点式 CG 打光加一道清晰冷色轮廓光把人物从背景里剥出来、环境光遮蔽可控；全画面边缘同样锐利、前后景全部合焦，不要摄影级浅景深、不要镜头虚化、不要镜头光晕、不要胶片颗粒、不要真人摄影色彩科学、不要真人实拍、不要真人 cos 摄影、不要赛璐璐平涂、不要卡通化、不要二维平面插画、不要塑料玩具感；UE5 实时角色渲染，8K，边缘锐利，色彩分级干净浓郁。
+```
+
+**结构（缺一件就跑偏）**：
+1. **品类锚放第一个 token**：`rendered still frame from a 3D donghua series / CG 渲染帧` —— 不是 `concept art`，不是 `realistic rendering`。
+2. **CG 可见特征 ≥8 件**（可判定，不是类别名）：SSS 均匀无毛孔／虹膜分层渐变＋锐利眼神光／雕刻眼睑折线／成簇发片带状高光／金属各向异性块面高光／法线织纹／强冷轮廓光＋AO／全画面合焦。
+3. **两端夹逼**：一端堵真人（实拍／cos／皮肤毛孔／浅景深／光晕／颗粒／摄影色彩科学），一端堵卡通（赛璐璐／平涂／2D／塑料玩具）。
+4. **排除项写在正向同一个代码块内**，不另起 `Independent negative:` 段 —— 本地 Krea2 链负向节点悬空。
+
+---
+
+## 三、投喂前 3 条机检（手工 30 秒，比事后审片便宜）
+
+1. `grep` 待投喂代码块，命中下列**任一**即删干净：
+   `shallow depth of field` / `cinematic soft studio lighting` / `photographic` / `live-action-adjacent` / `believable facial anatomy` / `real-person` 作为**正面**描述 / `subsurface-scattering porcelain skin` 单独出现。
+2. 正向第一段是否以「渲染帧／3D donghua／CG render frame」开头？若以 `concept art` / `realistic` 开头 → 换 v4 串。
+3. 有没有独立负向段装着 `no real-photo`？有 → **搬进正向**。
+
+**双端同构**：垫图／图生图／Ref2VA 参考图侧，也必须是 CG 渲染帧，不能是真人或真人 cos 照；只改一侧，另一侧把真人感传回来。
+
+---
+
+## 四、已落地的交付
+
+- 桌面 `重燃/《凤血重燃》男主_3D国漫真实风_四视图提示词.html`：v4 通用串 EN/CN ＋ 男主完整四视图词 EN/CN ＋ 一键复制按钮。
+- 画风串是**通用层**：v3 词集 8 人只需把每段 prompt 开头那句旧画风串整句替换为 v4 串，角色描述段、版式段、色系锁全部不动；若该段另有 `Independent negative:` 里的 `no live-action footage / no visible skin pores / no photographic bokeh / no lens flare / no film grain`，把这几条补进正向串（v4 已含，不重复写也行）。
+- **不要**顺手改 v3 的 `.html` 展示版：它是项目 canonical，本文是纠偏增量；真要全量替换时按 `资产索引.md` §五 同步 `.md` 原文与 `.html` 展示版。
+
+---
+
+## 五、规则层（已回写 SKILL.md）
+
+**当 C 族出图被指出「像真人／不是 3D 国漫」→ 先查品类锚，不先加形容词**：
+① 正向第一句必须是「CG 渲染帧」而非 concept art；② 扫摄影向残留词；③ 排除项从负向段搬进正向；
+④ 核参考图侧是否垫了真人；⑤ 保持写实骨相，别反向推成卡通。

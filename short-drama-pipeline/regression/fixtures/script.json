@@ -1,0 +1,20 @@
+{
+  "note": "回归集最小样例：novel-staging 三件骨架之一。用途只有一个——确认 .json 骨架不会被当成投喂稿去扫。",
+  "episodes": [
+    {
+      "ep": 1,
+      "scenes": [
+        {
+          "id": "S01",
+          "location": "造办处验物房",
+          "time": "夜",
+          "characters": ["沈砚", "裴恕"]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    { "id": "C01", "name": "沈砚", "role": "lead" },
+    { "id": "C02", "name": "裴恕", "role": "support" }
+  ]
+}

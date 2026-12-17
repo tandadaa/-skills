@@ -1,0 +1,724 @@
+{
+  "registry_version": "2026-11-10c",
+  "note": "2026-11-01 合并版：13 → 10。duanju-jianji 并入 sd-qc-engine；douyin-video-ref-download 并入 short-drama-teardown；xiaoluo-ai-drama 移出。2026-11-06 接线：drama_runner.py 新增 stage 3'，真调 ai-director-craft/scripts/一键体检.py（此前总控路线完全不跑，近 5 轮新增的 EB1/CC/SA 检查器按总控交付时全部落空）；十件套成员见 bundles；一键体检对 .json 分镜表/台账自动分流，只跑 CC/SA 两件防假红假黄。2026-11-07 第八轮：新增 format_contract（检查器⇄输入的格式契约）+ regression（真实稿回归集），根治「检查器装错格式 → 假红淹真红」。同轮补完最后一处结构缺口：gate_check.py 吃 H3 六段式，stage 2' 不再 SKIP。 2026-11-08 双轨回归：回归集改 anchor（冻结副本，测检查器行为，漂移=真回归 rc=1）＋ live（项目活稿，测稿子质量，变化归因于稿子 rc=0）双轨；仲裁者是 sha256；新增 --freeze / --live-only。治「基线锚在活稿上→稿子一改就报假漂移」。 2026-11-08 技能全审计（本轮）：新增 asset 组 + role-prompt-craft（stage 1.8 角色资产轨）——此前该技能装在磁盘上却不在注册表、也不在 route.py 的 SCOPE_EXTRA 白名单里，导致 `route.py --check` 报「磁盘 11·全量对齐」的假绿（实际磁盘 12）；且 TASKS 的「资产」「出图」两条链指向早已归档的 sd-asset-engine / xiaoluo-ai-drama，照做必然 file-not-found，现改为 role-prompt-craft 真链。角色资产从「悬空手艺」变成有阶段、有门禁、有产物的正式一环。 2026-11-08b 补齐『剧本→分镜剧本』转换层：新增 ai-director-craft/scripts/分镜可拍机检.py（D1~D8：心理动词/纯听觉/因果连接词/非具象时空/一镜多动作/景别矛盾/竖屏硬约束/coverage），吃 script_shotlist 经 script_check.py 分流；并把此前悬空的 喂稿可拍性预检.py（P1~P5，英文 H3 喂稿物理可拍性）补接进契约/runner/回归集。 2026-11-08c 二次审计（第四十七轮收口）：项目级顺序门禁 流程顺序机检.py 登记进 checks 与 project_gates，并接进 流水线.py 目录分流（此前只写在 factory Step 2.5 里靠人记得手敲，日常唯一 gate 命令跑不到）；分场/分段施工图唯一执行权威改挂 ai-director-craft/references/分场分段表模板.md，forest-laoli-h3/script-layer.md 降为历史素材出处，消除「引用主链不加载的文件」这一双权威冲突。 2026-11-08d 晚间回看吸收：长度预算机检.py 收进技能为 canonical 并登记 checks，接进 流水线.py 合排稿分流（Step 2.7'）——此前脚本只存在于桌面项目、registry 无登记、唯一 gate 不调用，导致 22:28 交付稿带 19 个 RED 落地而汇总日志仍记 0 红 0 黄 OK；一键体检.py 对该闸门明确打印 SKIP，_selftest.py W5 锁死接线。另裁定：独白口径无需重新裁决，short-drama-factory 的 E12~E15 早有裁决器（见 inner-monologue-vo.md 补例）。 2026-11-09a 第五十轮全技能接线审计：新增 接线覆盖机检.py（K0~K8 查阶段↔职责↔门禁拓扑）并接进 流水线.py Step -1 与 drama_runner self-test；补 STAGES 缺失的 0.5 扒剧 / 0' 诊断两个阶段（此前 FOLDERS 有目录、STAGES 没阶段，两轨永远进不了线）；补登 19 个野生门禁型脚本；给全部 checks 标 check_roles（gate/ondemand/selftest）；登记 chains 两条编排链分工、manual_gates 三个人工闸门理由、meta_gates 两个库级元守卫、standalone_allow 白名单（2 条，cap 4）。skill_health.py 从此有 hook：每次跑 流水线.py 必先过库级元守卫。 2026-11-09b 第五十一轮网学（如何更好地写剧本与脚本）：新增 追看驱动与场景战术_通用规则.md（期待→悬念→钩子追看链 / 信息差三元四模型 / 钩子把高潮切一半 / Truby 场景七步补出库里空的「计划（直接·间接）」格 / 症状→病因→修法诊断表），配套 追看驱动卡模板.md，机检 追看驱动机检.py P1–P8（--selftest 19/19，三种极性各做退化→还原）。P7 首次把「受众此刻在预测什么」做成可验收字段，闭环翻车实证库第1985行挂账。冲突审查收编 1 真冲突（潜台词最高级 vs 短剧不猜谜 → 直接计划默认、间接有揭破期限）＋ 4 伪冲突分层。按需门禁接 流水线.py --expect（不进默认内容 gate，避免打爆存量回归）；check_roles=ondemand。 2026-11-09c 第五十二轮网学（画面细腻/人物灵魂/各自小心思/反转质量）：新增 人物灵魂与画面质感_通用规则.md + 人物灵魂卡模板.md + 机检 人物灵魂与质感机检.py（R1反转提示词禁令/R2反转伏笔/V1情绪形容词直述/G1群像笼统反应，--selftest 16/16 三种极性各退化→还原）。接 流水线.py --soul（ondemand，不进默认内容 gate，防打爆存量回归）。冲突审查 0 真冲突：反转质量 vs EB1(镜头层)/A~I(结构层) 同物三维；V1 vs 表演细节层规则D/E 互补词族；群像各自算盘 vs 潜台词(51轮上游-工具)/R12(剧本prose vs 分镜shot) 分层。 2026-11-10a 第 53 轮工作区收编（manju V7.5.0-SLIM 真增量 5 件）：references/manju补强/（README + crowd-behavior-direction 群像三层闸门RPS事务句 + blocking-direction 调度决策层权力几何道具账 + dialogue-naturalization 台词语感唯一权威 + 故事板七态与出口帧_精要 + 台词零擅删契约_精要）+ scripts/台词零丢失机检.py（H3 适配 4-gram 对照，--self-test 8 项，check_roles=ondemand 按需手动跑）。冲突审查 0 真冲突（逐条见 README）：群像 vs G1/R12/§十一 同物四层；blocking vs novel-staging 互补（排布 vs 决策）；naturalization vs 51轮台词规则 同层超集；认症表#8 vs V1 机检/人眼分层；七态/出口帧 vs 帧桥接续 同链上下游；零擅删契约 = 用户「反对压缩台词」铁律的契约化。INDEX 140→146。 2026-11-10a 并发收编（K6 当场抓获 3 野生门禁）：另一会话落盘的 h3_submit_gate.py（H3 提交前综合门禁·画风+结构+音频 fail-closed）/ 冲突强度机检.py（L6a 平淡红线 L6b 无爆点黄线·吃张力字段）/ 分镜表机检.py（CSV 分镜表字段层 J-L7）均未登记进 registry，照第 50 轮先例收编 checks + check_roles=gate。教训重复实证：并发写入漏登记是常态，库级元守卫价值再次确认。 2026-11-10b 收编 h3-skills-bundle 知识层 8 件进 ai-director-craft/references/h3补强/（单条内多镜硬切[Shot N]+时间戳语法=库内真空/H3实测定论/三视图喂H3三硬约束/生成层爽感叙事/五层归因/能力上限/素材派活/comfyui运行核对精要[17k+5帧数网格+双VAE]）+成品示例4份；编排技能 h3-short-drama-pipeline 整包不装（与 short-drama-pipeline 撞名+双顺序权威）。冲突审查 0 真冲突 1 真冲突已裁（comfyui-local 权重建议 vs model_matrix 本机实测溢出，精要化并归属 comfyui-run）。归属裁定见 规则归属矩阵.md §6.4：h3补强=能力认知参考层，不出规则码不进硬拦链，格式仍 minimax、镜头仍 h3-shot-detail。 2026-11-10c 全库盘点接线（造了没接收口）：97 个 .py 全量比对三条执行链，16 个只登记 registry 无调用入口。① 真漏接两门补进 流水线.py step_ondemand_gates：--act（表演门禁 A1~A20/B5）与 --lines <剧本> <投喂稿>（台词零丢失机检，必须成对、缺一 fail-closed）；两门补输出标准 RESULT_RED/RESULT_YELLOW（原靠退出码会把弱匹配黄误算红）。② 其余 14 个人工/按需工具（route/add_copy_buttons/minimax_*/comfy_health/model_pick/workflow_reload_check/validate_seedance_segment_map/srt_to_script/dl_douyin/analyze_video/novel-staging.mjs/自检探针族）不硬塞硬拦链，统一登记唯一入口到 技能全景与流水线路由表.md §八（含 §8.3 已接线三条件）。③ 零引用文档接线：资源生命周期纪律.md 接进 comfyui-run/SKILL.md §四；资产出图词/ 11 份按目录登记 INDEX C12（角色类 5 份由 角色圣经打包器.py 取用、场景道具类 6 份由 novel-staging + 路由表调用，子目录文件名不反引防 H5）。④ 消 stale 双权威：ai-director-craft/SKILL.md 机检总表把已废弃别名 h3_body_check（已归档）改回唯一权威 check_h3.py（validate_prompt 正常路径经其内部调用）。⑤ 静态守卫 W8/W9 由「锁整串签名」改为「锁参数名」，落地第 53 轮提炼的元规则「断言只锁常量」（新增 W12 锁本轮接线）。 2026-11-10c 归档（用户确认「归档 A+B」）：5 份累赘先逐字节备份到工作区 _技能库归档备份_2026-11-10/ 再移入 skills/_归档_2026-11-10/（含说明）：根 README.md（V7.4.26 双权威声明）/ short-drama-suite-INDEX.md（旧 12 引擎导航）/ README_补丁包说明.md（一次性安装说明）/ h3_body_check（已废弃别名）/ __pycache__ 字节码缓存。同步清掉 registry 里 h3_body_check 字面（H6 逐字扫全文会判悬空），SKILL 机检总表与机检脚本索引已改指 check_h3.py。明确不归档：validate_prompt.py（check_h3 上游）/ audit_contract.py（C31 依赖，删了 fail-closed 假红）/ 资产出图词 11 份 / 资源生命周期纪律.md / 7 份「规则废弃但文件现行」文档。 2026-11-23 第241轮：新增 scripts/出片前对账机检.py（§292，出片前五层形式对账，红>0禁出片，check_roles=ondemand，按需手动跑不进默认内容gate）。 2026-11-24 第264轮后审计：补登 scripts/台词发声位机检.py（K6 野生门禁，输出 RESULT_RED 未登记致 _selftest W7/drama_runner self-test 双红）+ scripts/发声块量具.py（验片量具，无 RESULT 契约，登记为可达入口），check_roles 均 ondemand（吃投喂稿/成片，不进默认内容 gate 防打爆存量回归）。",
+  "project_gates": [
+    {
+      "id": "order-gate",
+      "name": "项目级顺序门禁（产物拓扑）",
+      "entry": "ai-director-craft/scripts/流程顺序机检.py",
+      "owner": "short-drama-factory/SKILL.md Step 2.5",
+      "authority": "ai-director-craft/references/分场分段表模板.md（A/B 双轨，唯一执行权威）",
+      "input": "项目目录（不是单文件）",
+      "called_by": "ai-director-craft/scripts/流水线.py 目录分流（Step 0'）；factory Step 2.5 亦可直接调",
+      "result": "RESULT_RED=N RESULT_YELLOW=M；退出码 0/1；退 2 = 非剧本生产项目不硬判",
+      "why_not_in_runner": "drama_runner.py / 格式契约.py 管「检查器 ↔ 单文件体例」，本门禁管「项目目录的产物拓扑」。维度不同，塞进 accepts 会把目录误登记成一种文件格式。此处登记仅供审计，不自动挂载。",
+      "history_source": "forest-laoli-h3/references/script-layer.md §二/§五（仅历史素材出处，不加载、不作执行依据）",
+      "single_entry_policy": "唯一 gate 入口 = `流水线.py <项目目录>`（Step 0' 目录分流）。`一键体检.py` 不重复接第三个入口，只在汇总前明确打印 SKIP 并指向唯一路径（2026-11-08 二次归整；防翻车库 156「假接入」与 159「重复入口」）。静态守卫 `_selftest.py` W4 锁死：SKIP 必须在、--project 类重复参数不许出现。 【层级说明 2026-11-09】本条说的是「项目级顺序门禁的唯一调用入口」；registry.chains.drama_runner.sole_gate_chain 说的是「阶段顺序的唯一权威」——两者同名不同层级，不冲突。"
+    }
+  ],
+  "format_contract": {
+    "entry": "short-drama-pipeline/scripts/格式契约.py",
+    "regression": "short-drama-pipeline/scripts/回归.py",
+    "called_by": "drama_runner.run_check（每个 check 执行前）",
+    "h3_gate_adapter": "sd-qc-engine/scripts/gate_check.py 已吃 H3 六段式（2026-11-07）：六道闸门全部映射（0 字段齐全+顺序+<d>配对+[Shot N]连续 / 1 镜数档位认「节奏豁免」/ 2 段级字数两级判定 / 3 换判非 <d> 区禁中文 / 4 动作区跨段引用 / 5 Picture≤9 / 6A 编号连续无野引用 / 6B Picture 定义+retention 覆盖）。stage 2' 不再报 SKIP(无适配门禁)。映射表见 sd-qc-engine/SKILL.md §七。",
+    "kinds": [
+      "video / h3_seg / h3_rollup / h3_units / shotlist_cn / script_shotlist / script_factory / outline / json_storyboard / json_staging / unknown / missing / empty"
+    ],
+    "policy": [
+      "只判「吃不吃得进」，不判「内容好不好」——内容判断永远留在检查器里",
+      "SKIP 必须打印理由与 detect 证据，绝不静默",
+      "未声明的检查器 / 格式置信度 <0.6 → 默认 RUN（宁可多跑一个门）",
+      "整阶段全 SKIP → 状态 SKIP(无适配门禁)，不判 PASS（防假绿）",
+      "REQUIRED_CHECKERS 里的权威门被跳过 → 状态 SKIP(权威门禁未执行)，不判 PASS"
+    ],
+    "known_gaps": []
+  },
+  "groups": [
+    {
+      "id": "pipeline",
+      "name": "总控",
+      "desc": "阶段路由 / 闸门 / 冲突裁决"
+    },
+    {
+      "id": "craft",
+      "name": "想法与诊断",
+      "desc": "五问卡 / 生成前强制卡 / 诊断纪律 / 翻车实证库"
+    },
+    {
+      "id": "script",
+      "name": "剧本",
+      "desc": "立项 → 大纲 → 分集 → 单集"
+    },
+    {
+      "id": "asset",
+      "name": "角色资产",
+      "desc": "角色内核 → 提示词 → 设定卡 → 图槽登记（Ref2VA 的上游）"
+    },
+    {
+      "id": "shot",
+      "name": "镜头",
+      "desc": "镜头级细节 R1~R16 + 骨架机检"
+    },
+    {
+      "id": "staging",
+      "name": "开场站位",
+      "desc": "群戏 / 座位关系：认图 → 俯视平面 → 走位句"
+    },
+    {
+      "id": "h3",
+      "name": "H3 格式",
+      "desc": "六段式唯一权威 + 媒体生成"
+    },
+    {
+      "id": "exec",
+      "name": "本地执行",
+      "desc": "ComfyUI / VRAM / 验片"
+    },
+    {
+      "id": "qc",
+      "name": "质检与后期",
+      "desc": "一致性 / 剪辑 / 声音 / 素材装配"
+    },
+    {
+      "id": "teardown",
+      "name": "扒剧与取片",
+      "desc": "成片逆向 + 抖音下载"
+    },
+    {
+      "id": "benchmark",
+      "name": "标杆库",
+      "desc": "题材参数 / 双轨节奏 / 导演词库"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "yijian-tijian",
+      "name": "一键体检·文字层十件套",
+      "entry": "ai-director-craft/scripts/一键体检.py",
+      "owner": "ai-director-craft",
+      "runner_stage": "3'",
+      "runner_check": "short-drama-pipeline/scripts/drama_runner.py → STAGES[3'].checks[0]",
+      "members": [
+        "scripts/check_script.py",
+        "scripts/check_h3.py",
+        "scripts/镜头机检.py",
+        "scripts/叙事审查.py",
+        "scripts/表演形机检.py",
+        "scripts/喂稿可拍性预检.py",
+        "scripts/朝向机检.py",
+        "scripts/反转边界机检.py",
+        "scripts/抽卡档位机检.py",
+        "scripts/状态准入机检.py"
+      ],
+      "auto_extra": [
+        "scripts/爆款率机检.py（SEG 稿自动附，质层量化）"
+      ],
+      "input_split": {
+        "md_txt": "全套 10 件 + 爆款率机检",
+        "json": "只跑 抽卡档位机检.py + 状态准入机检.py；实测 EP03 分镜表原先假红 1 / 假黄 37，分流后 0/0"
+      },
+      "result_contract": "RESULT_RED=N RESULT_YELLOW=N（drama_runner.parse_result 优先读）；退出码 0=无红 / 1=有红",
+      "note": "2026-11-06 接线前总控 STAGES 从不调用本入口；ai-director-craft/scripts/_selftest.py 已加静态守卫防再次断线。stage 3' 独立成阶段，不与 stage 3 已有的 check_h3 / 叙事审查 重复计红。"
+    }
+  ],
+  "skills": [
+    {
+      "dir": "short-drama-pipeline",
+      "group": "pipeline",
+      "stages": [
+        "0"
+      ],
+      "owns": [
+        "阶段路由",
+        "三道闸门",
+        "冲突裁决",
+        "技能使用时机表",
+        "发布前核查机检",
+        "剧本→站位骨架转换(A1断链修复)",
+        "检查器⇄输入的格式契约（防假红/防假绿）",
+        "真实稿回归集",
+        "回归双轨制",
+        "基线锚冻结",
+        "输入指纹归因"
+      ],
+      "not": [
+        "剧本正文",
+        "镜头细节",
+        "格式定义",
+        "质检报告"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/route.py",
+        "scripts/drama_runner.py",
+        "scripts/格式契约.py",
+        "scripts/回归.py",
+        "scripts/发布前核查.py",
+        "scripts/剧本转站位骨架.py",
+        "scripts/接线覆盖机检.py"
+      ],
+      "version": "-",
+      "track": "pipeline",
+      "check_roles": {
+        "scripts/route.py": "ondemand",
+        "scripts/drama_runner.py": "ondemand",
+        "scripts/格式契约.py": "ondemand",
+        "scripts/回归.py": "selftest",
+        "scripts/发布前核查.py": "gate",
+        "scripts/剧本转站位骨架.py": "ondemand",
+        "scripts/接线覆盖机检.py": "gate"
+      }
+    },
+    {
+      "dir": "ai-director-craft",
+      "group": "craft",
+      "stages": [
+        "1",
+        "1'"
+      ],
+      "owns": [
+        "五问卡",
+        "生成前强制卡",
+        "诊断纪律",
+        "翻车实证库",
+        "打戏补强 8 份",
+        "H3 六段式校验（check_h3.py 唯一入口；旧 h3_body_check 已归档，见 _归档_2026-11-10）",
+        "治木偶表演（冻结词/眼睛/台词前后/手空/听者死）",
+        "角色圣经打包器(资产编排)",
+        "分镜剧本层可拍摄性门禁",
+        "画风档位默认口径（画风钉死铁律 §八：真实风=档位／CG=工艺）",
+        "作品层三拍与关系位移（§202/§203，人判不建闸）"
+      ],
+      "not": [
+        "剧本正文",
+        "H3 格式",
+        "机检脚本权威"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/五问卡检查.py",
+        "scripts/一键体检.py",
+        "scripts/流水线.py",
+        "scripts/投喂自检.py",
+        "scripts/推进机检.py",
+        "scripts/表演门禁.py",
+        "scripts/check_script.py",
+        "scripts/check_h3.py",
+        "scripts/镜头机检.py",
+        "scripts/叙事审查.py",
+        "scripts/表演形机检.py",
+        "scripts/喂稿可拍性预检.py",
+        "scripts/朝向机检.py",
+        "scripts/反转边界机检.py",
+        "scripts/抽卡档位机检.py",
+        "scripts/状态准入机检.py",
+        "scripts/爆款率机检.py",
+        "scripts/参考职责探针.py",
+        "scripts/角色圣经打包器.py",
+        "scripts/分镜可拍机检.py",
+        "scripts/流程顺序机检.py",
+        "scripts/长度预算机检.py",
+        "scripts/_selftest.py",
+        "scripts/continuity_check.py",
+        "scripts/h3_content_check.py",
+        "scripts/ref2va_slot_check.py",
+        "scripts/script_check.py",
+        "scripts/内容密度机检.py",
+        "scripts/判断证据机检.py",
+        "scripts/卡通画面门禁.py",
+        "scripts/场级机检.py",
+        "scripts/文字稳定性.py",
+        "scripts/段缝比对.py",
+        "scripts/物理指涉机检.py",
+        "scripts/生成后体检.py",
+        "scripts/脚本行级机检.py",
+        "scripts/节奏预算检查.py",
+        "scripts/连贯性机检.py",
+        "scripts/钩子机检.py",
+        "scripts/追看驱动机检.py",
+        "scripts/人物灵魂与质感机检.py",
+        "scripts/台词零丢失机检.py",
+        "scripts/h3_submit_gate.py",
+        "scripts/h3_ref_audit.py",
+        "scripts/冲突强度机检.py",
+        "scripts/分镜表机检.py",
+        "scripts/丰富度槽位机检.py",
+        "scripts/画内实体锚定机检.py",
+        "scripts/出片前对账机检.py",
+        "scripts/台词发声位机检.py",
+        "scripts/发声块量具.py",
+        "scripts/开门曲线量具.py",
+        "scripts/巨物构图量具.py",
+        "scripts/肤质高频量具.py"
+      ],
+      "version": "-",
+      "track": "craft",
+      "check_roles": {
+        "scripts/五问卡检查.py": "gate",
+        "scripts/一键体检.py": "gate",
+        "scripts/流水线.py": "ondemand",
+        "scripts/投喂自检.py": "gate",
+        "scripts/推进机检.py": "gate",
+        "scripts/表演门禁.py": "ondemand",
+        "scripts/check_script.py": "gate",
+        "scripts/check_h3.py": "gate",
+        "scripts/镜头机检.py": "gate",
+        "scripts/叙事审查.py": "gate",
+        "scripts/表演形机检.py": "gate",
+        "scripts/喂稿可拍性预检.py": "gate",
+        "scripts/朝向机检.py": "gate",
+        "scripts/反转边界机检.py": "gate",
+        "scripts/抽卡档位机检.py": "gate",
+        "scripts/状态准入机检.py": "gate",
+        "scripts/爆款率机检.py": "gate",
+        "scripts/参考职责探针.py": "selftest",
+        "scripts/角色圣经打包器.py": "gate",
+        "scripts/分镜可拍机检.py": "gate",
+        "scripts/流程顺序机检.py": "gate",
+        "scripts/长度预算机检.py": "gate",
+        "scripts/_selftest.py": "selftest",
+        "scripts/continuity_check.py": "gate",
+        "scripts/h3_content_check.py": "gate",
+        "scripts/ref2va_slot_check.py": "gate",
+        "scripts/script_check.py": "gate",
+        "scripts/内容密度机检.py": "gate",
+        "scripts/判断证据机检.py": "gate",
+        "scripts/卡通画面门禁.py": "gate",
+        "scripts/场级机检.py": "gate",
+        "scripts/文字稳定性.py": "gate",
+        "scripts/段缝比对.py": "gate",
+        "scripts/物理指涉机检.py": "gate",
+        "scripts/生成后体检.py": "gate",
+        "scripts/脚本行级机检.py": "gate",
+        "scripts/节奏预算检查.py": "gate",
+        "scripts/连贯性机检.py": "gate",
+        "scripts/钩子机检.py": "gate",
+        "scripts/追看驱动机检.py": "ondemand",
+        "scripts/人物灵魂与质感机检.py": "ondemand",
+        "scripts/台词零丢失机检.py": "ondemand",
+        "scripts/h3_submit_gate.py": "gate",
+        "scripts/h3_ref_audit.py": "ondemand",
+        "scripts/冲突强度机检.py": "gate",
+        "scripts/分镜表机检.py": "gate",
+        "scripts/丰富度槽位机检.py": "ondemand",
+        "scripts/画内实体锚定机检.py": "ondemand",
+        "scripts/出片前对账机检.py": "ondemand",
+        "scripts/台词发声位机检.py": "ondemand",
+        "scripts/发声块量具.py": "ondemand",
+        "scripts/开门曲线量具.py": "ondemand",
+        "scripts/巨物构图量具.py": "ondemand",
+        "scripts/肤质高频量具.py": "ondemand"
+      }
+    },
+    {
+      "dir": "short-drama-factory",
+      "group": "script",
+      "stages": [
+        "1"
+      ],
+      "owns": [
+        "立项",
+        "分集大纲",
+        "分场/分段施工图 Step 2.5（真人轨 / AI 漫剧轨分叉，双轨模板）",
+        "单集剧本",
+        "E1~E26 机检",
+        "S1~S8 台账"
+      ],
+      "not": [
+        "分镜",
+        "镜头细节",
+        "H3 格式"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/validate_episode.py",
+        "scripts/validate_series.py"
+      ],
+      "version": "4.9.1",
+      "track": "script",
+      "check_roles": {
+        "scripts/validate_episode.py": "gate",
+        "scripts/validate_series.py": "selftest"
+      }
+    },
+    {
+      "dir": "role-prompt-craft",
+      "group": "asset",
+      "stages": [
+        "1.8"
+      ],
+      "owns": [
+        "角色提示词唯一入口（A 古风白底 / B 3D国漫四视图 / C 凤血 PBR 三族路由）",
+        "角色设定卡版式（2048×1152 横版：左上半身特写 + 右正/侧/背三视一排，恰好 4 格）",
+        "内核三问 + 十一维选词框架",
+        "结构层差异化 ≥6 维（防换皮撞脸）",
+        "禁词表机制（被否决元素连否定形式都不出现）",
+        "独占锚（一件专属物 + 绑定手部动作）",
+        "角色资产归整与索引（sync_assets）",
+        "提示词文档一键复制按钮注入",
+        "定妆图/Ref2VA ref 槽图形态（9:16 竖版 r≈0.5625，≠四格卡横版）"
+      ],
+      "not": [
+        "剧本正文",
+        "分镜切点与机位",
+        "H3 六段式格式（归 minimax）",
+        "模型选型 / 部署 / 工作流改造（归 comfyui-run）",
+        "场景与道具出图词（归 ai-director-craft/references/资产出图词/）"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/check_role_card.py",
+        "scripts/check_role_diff.py",
+        "scripts/sync_assets.py",
+        "scripts/add_copy_buttons.py"
+      ],
+      "version": "-",
+      "track": "asset",
+      "check_roles": {
+        "scripts/check_role_card.py": "gate",
+        "scripts/check_role_diff.py": "ondemand",
+        "scripts/sync_assets.py": "ondemand",
+        "scripts/add_copy_buttons.py": "ondemand"
+      }
+    },
+    {
+      "dir": "h3-shot-detail",
+      "group": "shot",
+      "stages": [
+        "2"
+      ],
+      "owns": [
+        "镜头级细节规范",
+        "骨架机检 R1-R16"
+      ],
+      "not": [
+        "剧本正文",
+        "资产出图词",
+        "H3 六段式格式权威"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/skeleton_guard.py"
+      ],
+      "version": "-",
+      "track": "shot",
+      "check_roles": {
+        "scripts/skeleton_guard.py": "gate"
+      }
+    },
+    {
+      "dir": "novel-staging",
+      "group": "staging",
+      "stages": [
+        "1.5"
+      ],
+      "owns": [
+        "开场站位表 staging.json",
+        "程序生成的开场走位句",
+        "8 道站位质量门",
+        "可拖动 HTML 站位报告"
+      ],
+      "not": [
+        "剧本正文",
+        "分镜切点",
+        "资产出图词"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/novel-staging.mjs checkup <staging.json>"
+      ],
+      "version": "1.0.1",
+      "track": "staging",
+      "check_roles": {
+        "scripts/novel-staging.mjs checkup <staging.json>": "gate"
+      }
+    },
+    {
+      "dir": "minimax",
+      "group": "h3",
+      "stages": [
+        "3"
+      ],
+      "owns": [
+        "H3 六段式格式定义文档（权威规范来源，非校验器）",
+        "媒体生成脚本（视频/图/TTS/音乐）",
+        "Ref2VA 参考图资产契约 assets/ref2va/index.json + asset_manifest_check"
+      ],
+      "not": [
+        "创意",
+        "剧本",
+        "逻辑判断"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/minimax_video.py",
+        "scripts/asset_manifest_check.py"
+      ],
+      "version": "1.1.1",
+      "track": "h3",
+      "check_roles": {
+        "scripts/minimax_video.py": "ondemand",
+        "scripts/asset_manifest_check.py": "gate"
+      }
+    },
+    {
+      "dir": "comfyui-run",
+      "group": "exec",
+      "stages": [
+        "4",
+        "4'"
+      ],
+      "owns": [
+        "模型选型",
+        "VRAM 溢出 triage",
+        "workflow 重载",
+        "渲后验片",
+        "部署体检",
+        "提速杠杆配置",
+        "提交前守卫链（h3_submit_gate → dry-run → 历史句/横图 ref 拦截）"
+      ],
+      "not": [
+        "写稿",
+        "格式定义"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/h3_deploy_audit.py",
+        "scripts/comfy_health.py",
+        "scripts/model_pick.py",
+        "scripts/workflow_reload_check.py",
+        "scripts/lora_8step_audit.py",
+        "scripts/session_restart_discipline.py",
+        "scripts/verify_render.py"
+      ],
+      "version": "-",
+      "track": "exec",
+      "check_roles": {
+        "scripts/h3_deploy_audit.py": "gate",
+        "scripts/comfy_health.py": "ondemand",
+        "scripts/model_pick.py": "ondemand",
+        "scripts/workflow_reload_check.py": "ondemand",
+        "scripts/lora_8step_audit.py": "gate",
+        "scripts/session_restart_discipline.py": "gate",
+        "scripts/verify_render.py": "gate"
+      }
+    },
+    {
+      "dir": "sd-qc-engine",
+      "group": "qc",
+      "stages": [
+        "5"
+      ],
+      "owns": [
+        "跨集一致性台账",
+        "剪辑转场",
+        "声音设计 / BGM Cue Sheet",
+        "素材三态装配与缺口镜回流",
+        "六道闸门 gate_check（投喂稿级，stage 2'）",
+        "成片总检 episode_qc（整片：段数×时长/音轨/画幅/响度/段缝，stage 5）"
+      ],
+      "not": [
+        "剧本返修",
+        "角色设计",
+        "格式定义"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/gate_check.py",
+        "scripts/episode_qc.py",
+        "scripts/validate_seedance_segment_map.py"
+      ],
+      "version": "7.4.26",
+      "track": "qc",
+      "check_roles": {
+        "scripts/gate_check.py": "gate",
+        "scripts/episode_qc.py": "gate",
+        "scripts/validate_seedance_segment_map.py": "ondemand"
+      }
+    },
+    {
+      "dir": "short-drama-teardown",
+      "group": "teardown",
+      "stages": [
+        "0.5"
+      ],
+      "owns": [
+        "成片逆向：逐字稿 / 还原剧本 / 骨架卡",
+        "抖音下载器 dl_douyin.py"
+      ],
+      "not": [
+        "原创剧本",
+        "对标参数归档"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/srt_to_script.py",
+        "scripts/dl_douyin.py",
+        "scripts/逐字稿校验.py"
+      ],
+      "version": "3.1.0",
+      "track": "teardown",
+      "check_roles": {
+        "scripts/srt_to_script.py": "ondemand",
+        "scripts/dl_douyin.py": "ondemand",
+        "scripts/逐字稿校验.py": "gate"
+      }
+    },
+    {
+      "dir": "ai-drama-benchmark",
+      "group": "benchmark",
+      "stages": [
+        "0"
+      ],
+      "owns": [
+        "题材参数",
+        "双轨节奏框架",
+        "导演词库",
+        "标杆复盘"
+      ],
+      "not": [
+        "扒剧逐字稿",
+        "剧本正文"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/analyze_video.py"
+      ],
+      "version": "-",
+      "track": "benchmark",
+      "check_roles": {
+        "scripts/analyze_video.py": "ondemand"
+      }
+    },
+    {
+      "dir": "forest-laoli-h3",
+      "group": "h3",
+      "stages": [
+        "2",
+        "3",
+        "4"
+      ],
+      "owns": [
+        "H3 防崩专项（穿门融化 / 同框分身 / 物理死锁 / 门窗状态锁）",
+        "词根清洗补充（lexicon-cleanup）",
+        "h3_lint.py 防崩子项 H29-H33"
+      ],
+      "not": [
+        "H3 六段式格式权威（归 minimax）",
+        "镜头级细节权威（归 h3-shot-detail）"
+      ],
+      "entry": "SKILL.md",
+      "checks": [
+        "scripts/h3_lint.py"
+      ],
+      "version": "2.1.1+h2.23.2增量",
+      "track": "h3-supplement",
+      "check_roles": {
+        "scripts/h3_lint.py": "gate"
+      }
+    },
+    {
+      "dir": "drama-hit-and-proof",
+      "group": "craft",
+      "stages": [
+        "1",
+        "3"
+      ],
+      "owns": [
+        "回击台词打靶（禁自证、主语不能是「我」）",
+        "核心视觉四层证据链（起点/过程/参照/结果）",
+        "技术型爽剧因果链三问（她凭什么会/改变什么/招来什么）",
+        "前因给一半藏一半 + 段长装不装得下算账"
+      ],
+      "not": [
+        "H3 六段式格式权威（归 minimax）",
+        "镜头级细节（归 h3-shot-detail）",
+        "机检码（归 forest-laoli-h3）"
+      ],
+      "entry": "SKILL.md",
+      "checks": [],
+      "version": "-",
+      "track": "craft-supplement",
+      "check_roles": {
+        "SKILL.md": "ondemand"
+      }
+    }
+  ],
+  "role_policy": {
+    "gate": "编排器必调、红灯拦停的内容/拓扑门禁；K4 校验「每条 gate 至少被一条链真调用」",
+    "ondemand": "工具 / 生成器 / 诊断器 / 编排器本体：按人或参数显式调起，不进默认 gate；不因它没被链调用而报红",
+    "selftest": "静态守卫 / 回归入口：由 skill_health.py H3 批量自检或 --selftest 调起，不进内容门禁"
+  },
+  "chains": {
+    "drama_runner": {
+      "entry": "short-drama-pipeline/scripts/drama_runner.py",
+      "scope": "阶段闸门链：按 manifest 阶段顺序对单文件产物跑门禁、红灯拦停、写 manifest；阶段顺序的唯一权威",
+      "owns_inputs": [
+        "阶段产物单文件（.md/.txt/.json/.mp4）",
+        "项目 manifest.json"
+      ],
+      "sole_gate_chain": true
+    },
+    "流水线": {
+      "entry": "ai-director-craft/scripts/流水线.py",
+      "scope": "执行编排链：按输入类型自动分流（目录/立项包/剧本/SEG/合排稿/workflow/视频），补齐多输入、目录输入、本机扫描类门禁；不持有阶段顺序权威；第 51 轮补 --expect 按需门禁（吃追看驱动设计卡，查观众侧追看链与场景战术，不进默认内容 gate）",
+      "owns_inputs": [
+        "项目目录",
+        "立项包",
+        "剧本/分镜稿",
+        "SEG 投喂稿",
+        "合排 H3 稿",
+        "workflow JSON",
+        "视频",
+        "库级元守卫"
+      ],
+      "sole_gate_chain": false
+    },
+    "一键体检": {
+      "entry": "ai-director-craft/scripts/一键体检.py",
+      "scope": "文字层十件套 + 爆款率自动附挂；对 JSON 分镜表/台账按体例分流",
+      "owns_inputs": [
+        "SEG 投喂稿 .md/.txt",
+        "JSON 分镜表/台账"
+      ],
+      "sole_gate_chain": false
+    },
+    "格式契约": {
+      "entry": "short-drama-pipeline/scripts/格式契约.py",
+      "scope": "检查器 ⇄ 单文件体例的适配裁决（只判吃不吃得进，不判内容好坏）",
+      "owns_inputs": [
+        "任意待检单文件"
+      ],
+      "sole_gate_chain": false
+    }
+  },
+  "manual_gates": {
+    "1'": "生成前强制卡：因果三问 + 台词意图三问，机检查不出，必须人逐项签字（见 ai-director-craft/references/生成前强制卡.md）",
+    "4": "出片执行：模型档位 / VRAM / workflow reload 由 comfyui-run 人工确认，机器只做体检不改配置；成片质量门在 4'",
+    "4.5": "TTS 配音：音色与情绪由人定，minimax 脚本生成后必须人工听一遍，机器不判好不好听"
+  },
+  "meta_gates": [
+    {
+      "id": "skill-health",
+      "name": "全技能体检 H1~H11（库级单体守卫）",
+      "entry": "skill_health.py",
+      "called_by": "ai-director-craft/scripts/流水线.py Step -1（run_root --quick）",
+      "result": "RESULT_RED=N RESULT_YELLOW=M；红灯阻塞",
+      "why_root": "查的是技能之间的关系，必须留在 skills 根，不塞进任何单技能目录"
+    },
+    {
+      "id": "wiring-guard",
+      "name": "接线覆盖率 K0~K8（阶段↔职责↔门禁）",
+      "entry": "short-drama-pipeline/scripts/接线覆盖机检.py",
+      "called_by": "流水线.py Step -1；drama_runner.py self-test",
+      "result": "RESULT_RED=N RESULT_YELLOW=M；红灯阻塞",
+      "why_root": "查跨技能拓扑，归总控技能 short-drama-pipeline"
+    }
+  ],
+  "standalone_allow": {
+    "hook_体检注入.py": "一次性注入器：把新检查器写进 一键体检.py 后即完成使命，不是常驻门禁，不重复登记",
+    "ref2va_wiring_check.py": "只读诊断探针：查 Ref2VA 接线状态，输出 RESULT_ 但不参与内容拦停，按需手工跑",
+    "细腻度落点机检.py": "2026-11-15 新建的按需独立闸：查镜头级材质锚/暗部抹平/均匀铺尘，--selftest 8/8；存量 10 稿是「材质只写总述段」旧口径，暂不挂 h3_submit_gate 主闸，等拍板升级 H 维度后再移出白名单正式登记"
+  },
+  "standalone_allow_cap": 4
+}

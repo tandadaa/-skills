@@ -1,0 +1,145 @@
+{
+  "version": "2026-11-08-双轨+写法层",
+  "note": "真实稿回归集（双轨制）。每次改检查器/契约先跑这个，看的是「结果有没有变」，不是「是不是全绿」——基线里红 3 也是合规基线，变了才要解释。双轨：anchor=冻结副本（测检查器行为，漂移即真回归）；live=项目活稿（测稿子质量，结果变化归因于稿子改动，不记检查器的账）。--freeze 刷锚，--update 写基线。",
+  "roots": {
+    "skills": "C:/Users/谭/.workbuddy/skills",
+    "MWG": "C:/Users/谭/WorkBuddy/2026-11-06-02-05-32/墨未干",
+    "REG": "C:/Users/谭/.workbuddy/skills/short-drama-pipeline/regression"
+  },
+  "samples": [
+    {
+      "id": "factory_demo",
+      "path": "@skills/short-drama-factory/examples/ep01-longwang-demo.md",
+      "expect": "script_factory",
+      "why": "factory 官方样例。曾因「钩子机检错挂在单集剧本链」导致 stage 1 无路可走。2026-11-08 补挂「脚本行级机检.py」（X1~X6 写法层）——实测该样例 0红0黄，是「好稿不被误杀」的基准样本。",
+      "checkers": [
+        "validate_episode.py",
+        "script_check.py",
+        "脚本行级机检.py"
+      ]
+    },
+    {
+      "id": "factory_long_demo",
+      "path": "@skills/short-drama-factory/examples/long-format-3min-demo.md",
+      "expect": "script_factory",
+      "why": "factory 长档官方样例。2026-11-08 新增：它被「脚本行级机检.py」报出 3 条 X6（陈峰/苏清雪/刀疤首次开口前正文无建立性动作）——**经反证为真缺陷**：补 3 条建立性动作行后 X6 归零。作为「写法层真缺陷」的基准样本。",
+      "checkers": [
+        "validate_episode.py",
+        "script_check.py",
+        "脚本行级机检.py"
+      ]
+    },
+    {
+      "id": "mwg_shotlist",
+      "path": "@REG/fixtures/live/mwg_shotlist.md",
+      "expect": "script_shotlist",
+      "why": "真实交付体例（不是 factory 体例）。factory E1~E26 对它结构性假红 2 条。（双轨：anchor 冻结副本锁检查器行为，live 活稿做巡检）",
+      "checkers": [
+        "validate_episode.py",
+        "script_check.py",
+        "分镜可拍机检.py"
+      ],
+      "anchor": "@REG/fixtures/live/mwg_shotlist.md",
+      "live": "@MWG/02_EP01_分镜剧本.md"
+    },
+    {
+      "id": "mwg_seg01",
+      "path": "@REG/fixtures/live/mwg_seg01.md",
+      "expect": "h3_seg",
+      "why": "英文 H3 单段稿。镜头机检修前解析 0 镜必然红，修后给 1 条真红（S1-1 手部大特写）。gate_check 是 2026-11-07 补的 H3 适配，本样本锁它不误红。（双轨：anchor 冻结副本锁检查器行为，live 活稿做巡检）",
+      "args": {
+        "gate_check.py": [
+          "--model",
+          "h3"
+        ]
+      },
+      "checkers": [
+        "check_h3.py",
+        "skeleton_guard.py",
+        "镜头机检.py",
+        "gate_check.py",
+        "喂稿可拍性预检.py"
+      ],
+      "anchor": "@REG/fixtures/live/mwg_seg01.md",
+      "live": "@MWG/_内部_/SEG/SEG01.md"
+    },
+    {
+      "id": "mwg_seg05",
+      "path": "@REG/fixtures/live/mwg_seg05.md",
+      "expect": "h3_seg",
+      "why": "操作演示段（教观众墨怎么浮起来）。R11「每段必须有冲突」曾在此假红 —— 它本来就不该有交锋。（双轨：anchor 冻结副本锁检查器行为，live 活稿做巡检）",
+      "checkers": [
+        "skeleton_guard.py"
+      ],
+      "anchor": "@REG/fixtures/live/mwg_seg05.md",
+      "live": "@MWG/_内部_/SEG/SEG05.md"
+    },
+    {
+      "id": "mwg_seg08",
+      "path": "@REG/fixtures/live/mwg_seg08.md",
+      "expect": "h3_seg",
+      "why": "含 `extreme close-up of her left hand`——库里铁律禁的手部大特写，必须稳定报红。（双轨：anchor 冻结副本锁检查器行为，live 活稿做巡检）",
+      "checkers": [
+        "镜头机检.py"
+      ],
+      "anchor": "@REG/fixtures/live/mwg_seg08.md",
+      "live": "@MWG/_内部_/SEG/SEG08.md"
+    },
+    {
+      "id": "mwg_rollup",
+      "path": "@REG/fixtures/live/mwg_rollup.md",
+      "expect": "h3_rollup",
+      "why": "8 段合排稿。check_h3 对合排稿必假红（《凤骨》实测 12 红里 11 红来自此），必须跳过而不是报红。gate_check 的 H3 适配要能按 ### SEGxx 段头切出 8 段。（双轨：anchor 冻结副本锁检查器行为，live 活稿做巡检）",
+      "args": {
+        "gate_check.py": [
+          "--model",
+          "h3"
+        ]
+      },
+      "checkers": [
+        "check_h3.py",
+        "叙事审查.py",
+        "gate_check.py"
+      ],
+      "anchor": "@REG/fixtures/live/mwg_rollup.md",
+      "live": "@MWG/03_EP01_H3六段式投喂稿.md"
+    },
+    {
+      "id": "shenjia_h3_zh",
+      "path": "C:/Users/谭/WorkBuddy/2026-09-10-20-59-26/沈家别墅_15秒_H3分镜提示词.md",
+      "expect": "unknown",
+      "why": "表格体分镜稿（| 段1 |）。体例指纹全不命中——按纪律 3 不据此跳过任何检查器。",
+      "optional": true,
+      "checkers": [
+        "镜头机检.py"
+      ]
+    },
+    {
+      "id": "fixture_staging_script",
+      "path": "@REG/fixtures/script.json",
+      "expect": "json_staging",
+      "why": "站位三件骨架的最小样例：JSON 不能被当成投喂稿扫（一键体检应契约跳过，不是扫出红）。",
+      "checkers": [
+        "一键体检.py"
+      ]
+    },
+    {
+      "id": "fixture_storyboard_json",
+      "path": "@REG/fixtures/storyboard_seg01.json",
+      "expect": "json_storyboard",
+      "why": "JSON 分镜表。一键体检应走「只跑抽卡档位+状态准入」两件分流，文字层 8 件明确跳过。",
+      "checkers": [
+        "一键体检.py"
+      ]
+    },
+    {
+      "id": "fixture_units",
+      "path": "@REG/fixtures/h3_units.md",
+      "expect": "h3_units",
+      "why": "sd-qc 投喂单元容器（【画幅风格】+【时间轴分镜】）。闸门2 只认这套，不认 H3 六段式；本 fixture 是 0 FAIL 的合规样例。",
+      "checkers": [
+        "gate_check.py"
+      ]
+    }
+  ]
+}
