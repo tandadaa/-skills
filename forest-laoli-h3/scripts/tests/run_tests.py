@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-run_tests.py —— h3_lint.py 的基线测试（34 个用例 · 零放水严格对齐）
+run_tests.py —— h3_lint.py 的基线测试（36 个用例 · 零放水严格对齐）
 
 每次改完 h3_lint.py 或相关规则后跑一遍：
     python scripts/tests/run_tests.py
@@ -59,6 +59,8 @@ CASES = [
     ("case32_blocking_level_ok.md", 12, 0, 0, "调度级范例 · 站坐高度差写权力、影子爬梯两级、视线落点写到物件、三镜各司一职、末镜落在物件的意义，对照 references/director-blocking.md", "9:16"),
     ("case33_cutting_level_ok.md", 7, 0, 0, "剪辑级范例 · 三刀各有职能（动作切在伸手途中 / 信息切在刀落台面 / 台词切在说完后留表情）、插入镜压到 1.0s、末镜不给完成态（手伸向刀停在半路），对照 references/director-cutting.md", "9:16"),
     ("case34_t2va_silent_ok.md", 8, 0, 3, "T2VA 静场豁免 · 字段前写 [silent ensemble] 后 H20 不设台词下限（1 句/8s 不再报填充不足），仍保留 H24/H27/H35 三条提示", "9:16"),
+    ("case35_h43_physical_bad.md", 7, 0, 1, "H43 物理一致性反例 · 无因声音(the sound of a chime) + 同时动作(simultaneously) + 凭空道具(cigarette lighter) + 定义外新衣(scarf) → 聚合成 1 条 H43 WARN（截前 3 条）", "9:16"),
+    ("case36_h43_physical_ok.md", 7, 0, 0, "H43 物理一致性正例 · 对照 case33：声有源(with a dull knock of steel on wood) / 无同时堆叠 / 道具在定义 / 服装在定义 → H43 PASS", "9:16"),
 ]
 
 COUNT_RE = re.compile(r"FAIL\s+(\d+)\s*｜\s*WARN\s+(\d+)")

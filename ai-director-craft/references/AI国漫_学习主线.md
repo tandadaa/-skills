@@ -4851,3 +4851,11 @@ ArcLoop 原话：`Verbs with contact produce cleaner action than mood words like
 - P0：场景路由块 43,921→9,716 字符（84 行齐）；原摘要逐字冻结 `references/场景路由_详注_20261218.md`；SKILL 72,156→37,951 字符（-47.4%）；INDEX 215→216＋C10 登记。
 - P1：55 篇续学笔记加「C 级·禁当尺」警示行；P2：ksr_director_gate.py `--selftest` 9/9；episode_qc.py `find_ffmpeg` 改直给优先（19.2s→1.4s）。
 - 体检：skill_health RED=0 YELLOW=0（首次全绿）；_selftest 112/112。回滚 `_run/J440_skill_backup/`。
+
+## 第441轮 GitHub 短剧/视频 skill 对标吸收（2026-12-18 · 外学→落库）
+
+- 对标：zenstory-ai/drama-skills（5.9K★ 12 技能·连戏锁 LOCK-ID＋跨文档软门禁）· smixs/visual-skills（689★ 非递进/峰终测试＋prompt audit 六栏）· AchLim/video-prompt-director（direction_plan 校验器四类物理一致性）。结论：对方胜在流程工程/留存检查表，我方胜在 H3 实跑行为判据（无一家有本机出片反证）。
+- 吸收①：`爆款短剧核心_情绪账本_施工卡.md` 新增 §5.5 逐镜两测（非递进测试：镜首/镜末观众+故事状态都没变→删镜；峰终测试：点名峰帧与终帧）。
+- 吸收②：`h3_lint.py` 新增 **H43 物理一致性四条**（无因声音/同时动作堆叠/凭空道具/定义外新衣；C 级·WARN·不新增 FAIL），基线 34 例零偏移＋新增 case35 反例/case36 正例，36/36 过；真实 436 v2 稿 H43 PASS。
+- 吸收③：`提示词指令消歧_施工卡.md` 新增 §9 连戏锁 LOCK-ID（`LOCK-角色-部位《名》→ 固定短语逐字贴`）＋ §10 审稿固定六栏输出（成了什么/哪会崩/缺什么/连续性/观众哪走/更强一版）。
+- INDEX 描述同步、机检脚本总表同步；体检待跑（skill_health / _selftest）。

@@ -63,6 +63,7 @@ version: "7.4.26"
 | 配 BGM、找音乐、AI 音乐提示词、版权检查 | 后期音乐声音 | `references/post-music-sound-design.md` |
 | 出稿前机检、FAIL 清零、门禁口径查询 | 出稿机检 | `references/machine-check-manual.md` |
 | 人工审稿落单（REV 编号问题单、Blocker/Major/Minor 定级） | 审查问题单 | `references/review-issue-format.md` |
+| 废片诊断（身份漂/形变/无运动/接缝）、要不要重抽、第几次该换镜头设计（C 级外学） | 故障码 + 成本阶梯 | `references/failure-codes-and-cost-ladder.md` |
 | 规则定级与冲突裁决口径 | 验证治理 | `references/rule-taxonomy-and-verdict.md` |
 | 各阶段交付验收标准与校验方式 | 阶段治理 | `references/stage-acceptance-table.md` |
 
@@ -113,6 +114,8 @@ version: "7.4.26"
 | `scripts/gate_check.py` | ★ **六道闸门校验器**（并入）：`python scripts/gate_check.py <稿>.md --model h3 --mode M1` —— 输入是**投喂稿**，跑在 stage 2'。**吃两种体例**（2026-11-07）：sd-qc 的【画幅风格】+【时间轴分镜】容器，和 H3 六段式；两者都不是才 exit 2。判据分流与闸门映射见 §六 附录 |
 | `scripts/episode_qc.py` | ★ **成片总检（整片装配，输入是 .mp4 不是稿）**：`python scripts/episode_qc.py 成片.mp4 --segments 13 --seg-dur 10 --aspect 9:16`。判 Q1 可读 / Q2 时长 / Q3 音视频流 / Q4 画幅 / Q5 段数×时长对账 / Q6 VFR / Q7 响度 / Q8 段缝黑场（`--seams`）。跑在 **stage 5**；ffprobe 缺失时自动降级用 `ffmpeg -i` 解析 |
 | `references/review-issue-format.md` | ★ **人工审查问题单格式**（2026-12-18 并入，源自 zenstory drama-skills）：`REV-<编号>` + 结论 PASS/REVISE + 复核方式（独立审稿/自检）；每条写「位置·证据·影响·修改要求·规则」；Blocker/Major/Minor/Note 四级；只出单不代修 |
+| `references/failure-codes-and-cost-ladder.md` | ★ **废片故障码 F1–F19 + 成本阶梯 L1–L7 + 三振法则**（2026-12-18 并入，C 级外学，源自 DirectorSKILL 533★）：症状→码速查；修序「改词→改参→重抽≤2→重做关键帧→重规划→剪辑救→砍镜」；同一镜设计连续 3 次失败 → 换镜头设计（缩短/推近/简化/拆分/首尾帧/替换/画外）；不当门禁，只当诊断线索 |
+| `references/continuity-ledger.md` §六 | 切镜继承与跨组硬项（C 级外学，2026-12-18）：过渡语只写完成态/静态（禁「话音刚落/手正挥下」）；跨组禁同人物特写硬切；切镜不换手；0.5s 内发声由可见动作触发；局部修复锁写法 |
 
 ## 六、共享契约声明
 

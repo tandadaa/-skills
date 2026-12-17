@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-h3_lint.py — MiniMax H3 提示稿机检（H1~H42 · 支持单段与多段合稿自动切分校验）
+h3_lint.py — MiniMax H3 提示稿机检（H1~H43 · 支持单段与多段合稿自动切分校验）
 
 用法:
     python h3_lint.py prompt.md --duration 15
@@ -1433,6 +1433,91 @@ def check(text, duration, aspect=None, strict_slot=False, subtitle_guard=False):
     else:
         r.ok("H42", "道具归属状态连续且无手对手穿模风险")
 
+    # ---------- H43 物理一致性四条（第441轮 · 外学校验器条文化 · C 级 · WARN）----------
+    # 来源：AchLim/video-prompt-director direction_plan.py 的校验类别（无因声音 / 凭空道具 /
+    # 同时动作堆叠 / 定义外新衣）。只查「写没写」不判成片；一律 WARN，不新增 FAIL；
+    # 四条全部给正向处方。语义：写不出来的物理因＝模型只能猜。
+    h43_hits = []
+    SOUND_RE = re.compile(
+        r"\b(?:the\s+)?sound\s+of\b|\bwith\s+a\s+(?:loud\s+|sharp\s+|dull\s+|hollow\s+|heavy\s+|soft\s+|dry\s+)?"
+        r"(?:knock|thud|bang|slam|clatter|creak|rattle|chime|ring|click|snap|crash|thump|tap|clink|slap|whoosh)\b",
+        re.I,
+    )
+    CAUSE_VERB_RE = re.compile(
+        r"\b(?:knocks?|knocking|hits?|hitting|strikes?|striking|slams?|slamming|drops?|dropping|falls?|falling|"
+        r"sets?|setting|set|places?|placing|placed|lands?|landing|lands|closes?|closing|opens?|opening|"
+        r"pushes?|pushing|pulls?|pulling|grabs?|grabbing|shakes?|shaking|taps?|tapping|clinks?|clinking|"
+        r"steps?|stepping|walks?|walking|runs?|running|comes?\s+down|came\s+down|cuts?|slices?|scrapes?|drags?|"
+        r"stamps?|stomps?|tosses?|throws?|flings?|pours?)\b",
+        re.I,
+    )
+    SIMUL_RE = re.compile(
+        r"\b(?:simultaneously|at\s+the\s+same\s+time|in\s+the\s+same\s+instant|while\s+still\s+\w+ing|while\s+continuing)\b",
+        re.I,
+    )
+    CLOTH_RE = re.compile(
+        r"\b(jackets?|robes?|coats?|shirts?|dress(?:es)?|aprons?|skirts?|cloaks?|scar(?:f|ves)|sleeves?|"
+        r"uniforms?|trousers?|pants|boots?|shoes?|hats?|caps?|belts?|gloves?)\b",
+        re.I,
+    )
+    PICKUP_SRC_RE = re.compile(
+        r"\b(?:picks?\s+up|picking\s+up|lifts?|lifting|grabs?|grabbing|snatches?|pulls?\s+out|pulling\s+out|"
+        r"takes?\s+up|reaches?\s+(?:for|down)|brings?\s+out|holds?\s+up|draws?\s+out|unwraps?|produces?)\b",
+        re.I,
+    )
+    all_sec_text = "\n".join(v for k, v in secs.items() if k != "detailed_description")
+    prior_shots = pre  # 段头（空间锚/风格/光）也算「出处」
+    hit_props43 = set()
+    for n, _hd, t_clean in shot_bodies:
+        # a) 无因声音：写了声响，本镜声源窗口（±45 字）内没有发声动作
+        for sm in SOUND_RE.finditer(t_clean):
+            win = t_clean[max(0, sm.start() - 45): min(len(t_clean), sm.end() + 45)]
+            if not CAUSE_VERB_RE.search(win):
+                h43_hits.append(f"Shot {n}: 写了声响 `{sm.group(0)}` 却无可见发声动作（无因声音）——同句补接触动作，或删声只留画面")
+                break
+        # b) 同时动作堆叠：同镜显式写「同时」做两件
+        ms = SIMUL_RE.search(t_clean)
+        if ms:
+            h43_hits.append(f"Shot {n}: 同镜写同时动作（`{ms.group(0)}`）——模型只落最显眼那件；拆先后句或删一件")
+        # c) 凭空道具：本镜写拿起/掏出动作，但该道具在定义/摘要/段头/前镜全无出处
+        for pm in PROP_WORD.finditer(t_clean):
+            pword = pm.group(0).lower()
+            if pword in hit_props43:
+                continue
+            pwin = t_clean[max(0, pm.start() - 40): min(len(t_clean), pm.end() + 40)]
+            if not PICKUP_SRC_RE.search(pwin):
+                continue
+            if re.search(r"\b" + re.escape(pword) + r"\b", all_sec_text, re.I) or re.search(r"\b" + re.escape(pword) + r"\b", prior_shots, re.I):
+                continue
+            hit_props43.add(pword)
+            h43_hits.append(f"Shot {n}: 本镜直接拿/掏出 `{pword}` 但前文定义、摘要、段头、前镜全无出处（凭空道具）——定义块加一行，或补一句它先前在哪")
+        # d) 定义外新衣：服装词出现在镜行但定义块（含段头）没有 → 每镜漂移
+        for cm in CLOTH_RE.finditer(t_clean):
+            cw = cm.group(1).lower()
+            if cw.endswith("es") and cw[:-2].endswith(("s", "x", "z", "ch", "sh")):
+                stem = cw[:-2]
+            else:
+                stem = cw[:-1] if cw.endswith("s") else cw
+            if re.search(re.escape(stem) + r"\b", defs_sec, re.I):
+                continue
+            if re.search(r"shoes?\s+inside\s+the\s+picture", cm.group(0) + t_clean[cm.end():cm.end() + 30], re.I):
+                continue
+            h43_hits.append(f"Shot {n}: 服装词 `{cw}` 不在 subject_definitions 里（定义外新衣＝换装漂移）——回定义块补写，或删掉改词")
+        prior_shots += " " + t_clean
+
+    if h43_hits:
+        # 去重保序：同一 shot+症状只留一条
+        seen43, uniq43 = set(), []
+        for x in h43_hits:
+            k = x.split("——")[0]
+            if k in seen43:
+                continue
+            seen43.add(k)
+            uniq43.append(x)
+        r.warn("H43", " ； ".join(uniq43[:3]))
+    else:
+        r.ok("H43", "物理一致性四条通过（声有源/道具在案/无同时堆叠/穿衣在定义）")
+
     return r
 
 
@@ -1461,7 +1546,7 @@ def check_cross_segment_slots(segments):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="MiniMax H3 提示稿机检 H1~H42")
+    ap = argparse.ArgumentParser(description="MiniMax H3 提示稿机检 H1~H43")
     ap.add_argument("path", help="prompt.md / prompt.txt / payload.json")
     ap.add_argument("--duration", type=float, default=None, help="段时长（秒），用于 H2/H3")
     ap.add_argument("--aspect", default=None, help="画幅外部声明（渲染端节点参数决定时用）：9:16（默认推荐）或 16:9（横屏）")
