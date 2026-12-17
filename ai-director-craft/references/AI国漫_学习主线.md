@@ -4845,3 +4845,9 @@ ArcLoop 原话：`Verbs with contact produce cleaner action than mood words like
 - 本轮动手（已验）：SKILL.md 尾部机检脚本总表 42,257 字符逐字拆到 references/机检脚本总表.md → SKILL 114,242→72,156（-36.8%）；INDEX 214→215（三处）；_selftest W12 改合并读 SKILL+新文件 → 112/112 PASS；回滚备份 _run/J439_skill_backup/；skill_health RESULT_RED=1（仅既有一红）RESULT_YELLOW=0。
 - 本轮故意不加新施工卡（库 215 篇，再加只会加重 #1）。P0 建议：压场景路由块 43.9k → 待批。
 - 交付 `交付/第439轮_技能库优缺点审计/`（审计 MD＋HTML）。
+
+## 第440轮 技能库瘦身 P0/P1/P2（2026-12-18 · 维护轮，无新判据）
+
+- P0：场景路由块 43,921→9,716 字符（84 行齐）；原摘要逐字冻结 `references/场景路由_详注_20261218.md`；SKILL 72,156→37,951 字符（-47.4%）；INDEX 215→216＋C10 登记。
+- P1：55 篇续学笔记加「C 级·禁当尺」警示行；P2：ksr_director_gate.py `--selftest` 9/9；episode_qc.py `find_ffmpeg` 改直给优先（19.2s→1.4s）。
+- 体检：skill_health RED=0 YELLOW=0（首次全绿）；_selftest 112/112。回滚 `_run/J440_skill_backup/`。

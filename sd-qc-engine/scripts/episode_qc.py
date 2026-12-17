@@ -38,24 +38,42 @@ CAND = [
 ]
 
 
+# 2026-12-18 第440轮：老实现先整树 os.walk(B:/ComfyUI) 再查直给候选——B:/ComfyUI
+# 3.4 万个目录每次都走一遍＝单次调用 +3.9s（selftest 5 次调用 19s，逼近 30s 超时）。
+# 改：①先判直给候选（env FFMPEG / imageio_ffmpeg / PATH）②兜底才扫目录，
+# 且剪掉模型·输出等大树、最深 5 层。命中优先级与旧版一致。
+_SKIP_DIRS = {"models", "output", "outputs", "input", "custom_nodes", "user",
+              "temp", ".git", "node_modules", "venv", ".venv", "__pycache__"}
+
+
+def _ffmpeg_direct(c):
+    if c == "ffmpeg":
+        return shutil.which("ffmpeg")
+    if os.path.isfile(c):
+        return c
+    return None
+
+
 def find_ffmpeg(explicit=None):
     cands = [explicit] if explicit else []
     cands += [c for c in CAND if c]
-    for base in ("B:/ComfyUI", "C:/ComfyUI", "D:/ComfyUI"):
-        if os.path.isdir(base):
-            for root, _dirs, files in os.walk(base):
-                for f in files:
-                    if f.startswith("ffmpeg") and f.endswith(".exe"):
-                        cands.append(os.path.join(root, f))
-                if len(cands) > 12:
-                    break
     for c in cands:
-        if c == "ffmpeg":
-            p = shutil.which("ffmpeg")
-            if p:
-                return p
-        elif os.path.isfile(c):
-            return c
+        p = _ffmpeg_direct(c)
+        if p:
+            return p
+    for base in ("B:/ComfyUI", "C:/ComfyUI", "D:/ComfyUI"):
+        if not os.path.isdir(base):
+            continue
+        base_depth = base.rstrip("/").count("/")
+        for root, dirs, files in os.walk(base):
+            depth = root.rstrip("/").count("/") - base_depth
+            if depth >= 5:
+                dirs[:] = []
+            else:
+                dirs[:] = [d for d in dirs if d not in _SKIP_DIRS]
+            for f in files:
+                if f.startswith("ffmpeg") and f.endswith(".exe"):
+                    return os.path.join(root, f)
     return None
 
 

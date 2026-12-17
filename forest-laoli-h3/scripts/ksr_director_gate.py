@@ -109,7 +109,70 @@ def check(path: Path, strict: bool):
     return 1 if fails or (strict and warns) else 0
 
 
+# ---------------------------------------------------------------- selftest
+# 2026-12-18 第440轮补：H8 报「核心门禁无自检 ksr_director_gate.py（既有债）」。
+# 判据全在"是否写明"层，注入样本 → 看该红的红、该黄的黄；不碰真库、不写盘。
+# 覆盖：正样本七项全落字 / K1-K7 每条至少一次"注入要抓"＋"删掉要漏"。
+
+_POS = """# 镜头目的：让观众第一次意识到她手里攥的是假印
+# [事件] 2 件：她抬手看印，再收回袖口
+At 00:00.5, medium shot, eye-level camera, she stands left of frame, focus on her right hand, foreground curtain blocks the edge, background frosted window.
+Her hand lifts the seal and holds; the listener hand tightens; <d>[Chinese] 假的。</d>
+At 00:01.5, close-up, the same camera, she stands right of frame, focus on the seal, foreground slips, the window light keeps moving.
+"""
+
+
+def selftest():
+    import contextlib
+    import io as _io
+    import tempfile
+
+    cases = [
+        # (名字, 样本, strict, 期望 rc, 期望输出里出现的标记)
+        ("正样本→七项全落字", _POS, False, 0, "[PASS] 七项全落字"),
+        ("K1 删镜头目的→FAIL",
+         _POS.replace("# 镜头目的：让观众第一次意识到她手里攥的是假印\n", ""), False, 1, "[FAIL] K1"),
+        ("K2 抽象情绪词→WARN（非 strict 仍 rc=0）",
+         _POS.replace("she stands left of frame", "she stands left of frame, very sad"), False, 0, "[WARN] K2"),
+        ("K2 strict→WARN 也 FAIL",
+         _POS.replace("she stands left of frame", "she stands left of frame, very sad"), True, 1, "[WARN] K2"),
+        ("K3/K6 删前景与遮挡→K3 FAIL＋K6 WARN",
+         _POS.replace("foreground curtain blocks the edge, ", "").replace("foreground slips, ", ""),
+         False, 1, "[FAIL] K3"),
+        ("K4 有台词无听者反应→WARN",
+         _POS.replace("Her hand lifts the seal and holds; the listener hand tightens; ",
+                      "She lifts the seal; ").replace("focus on her right hand", "focus on her palm"),
+         False, 0, "[WARN] K4"),
+        ("K5 无环境微动→WARN",
+         _POS.replace("the window light keeps moving", "the room is quiet").replace(
+             "foreground curtain blocks", "foreground wall blocks"), False, 0, "[WARN] K5"),
+        ("K7 缺 [事件] 声明行→FAIL",
+         _POS.replace("# [事件] 2 件：她抬手看印，再收回袖口\n", ""), False, 1, "[FAIL] K7"),
+        ("K7 声明数≠切点数→WARN",
+         _POS.replace("[事件] 2 件", "[事件] 3 件"), False, 0, "[WARN] K7"),
+    ]
+
+    ok = 0
+    for name, txt, strict, want_rc, needle in cases:
+        with tempfile.TemporaryDirectory() as d:
+            fp = Path(d) / "seg.txt"
+            fp.write_text(txt, encoding="utf-8")
+            buf = _io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = check(fp, strict)
+            out = buf.getvalue()
+        good = (rc == want_rc) and (needle in out)
+        ok += 1 if good else 0
+        print(("  PASS  " if good else "  FAIL  ") + f"{name} -> rc={rc}（期望 {want_rc}）")
+        if not good:
+            print("        输出尾部: " + out.strip().replace("\n", " | ")[-160:])
+    print("\nSELFTEST KSR %d/%d %s" % (ok, len(cases), "PASS" if ok == len(cases) else "FAIL"))
+    return 0 if ok == len(cases) else 1
+
+
 if __name__ == "__main__":
+    if "--selftest" in sys.argv[1:]:
+        sys.exit(selftest())
     args = [a for a in sys.argv[1:] if a != "--strict"]
     strict = "--strict" in sys.argv
     if not args:
